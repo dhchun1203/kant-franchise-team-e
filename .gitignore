@@ -1,6 +1,21 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
-
-# dependencies
+ ─────────────────────────────────────────────
+# 1차 팀 프로젝트용 .gitignore (Next.js + Supabase pg 직접 연결)
+# 프로젝트 맨 위 폴더(package.json 옆)에 그대로 두세요.
+# ─────────────────────────────────────────────
+# ── 비밀 값: 절대 레포에 올리지 않기 ──
+# .env.local 에는 DB 비밀번호가 들어 있어요.
+.env
+.env*.local
+.env.*
+# 값을 비운 예시 파일은 올려서 팀원이 "어떤 이름이 필요한지" 알게 해요.
+!.env.example
+# DB 인증서 파일. 팀원끼리만 따로 주고받아요.
+certs/
+*.cert
+*.crt
+*.pem
+# ── 설치하면 다시 생기는 것 ──
+# npm install 하면 다시 만들어져요. 수백 MB라 올리지 않아요.
 /node_modules
 /.pnp
 .pnp.*
@@ -9,33 +24,22 @@
 !.yarn/plugins
 !.yarn/releases
 !.yarn/versions
-
-# testing
-/coverage
-
-# next.js
+# ── 빌드하면 다시 생기는 것 ──
 /.next/
 /out/
-
-# production
 /build
-
-# misc
-.DS_Store
-*.pem
-
-# debug
+next-env.d.ts
+*.tsbuildinfo
+# ── 테스트 결과 ──
+/coverage
+# ── 배포 설정(각자 컴퓨터용) ──
+.vercel
+# ── 로그 ──
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
-
-# env files (can opt-in for committing if needed)
-.env*
-
-# vercel
-.vercel
-
-# typescript
-*.tsbuildinfo
-next-env.d.ts
+# ── 운영체제·에디터가 만드는 파일 ──
+.DS_Store
+Thumbs.db
+.idea/
