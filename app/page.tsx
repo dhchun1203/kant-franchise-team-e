@@ -1,5 +1,12 @@
-import Image from "next/image";
+import MenuList from "@/components/MenuList";
+import { getMenus } from "@/lib/menus";
 
-export default function Home() {
-    return <div></div>;
+export default async function Home() {
+  const menus = await getMenus();
+
+  return (
+    <div>
+      <MenuList menus={menus} />
+    </div>
+  );
 }
