@@ -24,7 +24,7 @@ export async function getMenuById(id: string): Promise<Menu | undefined> {
 
 // 3. getBadgeRules 함수 : 배지 기준을 DB에서 읽어옴
 
-const GET_BADGE_RULES_SQL = `SELECT * FROM badge_rules`;
+const GET_BADGE_RULES_SQL = `SELECT * FROM badge_rules WHERE id=1`;
 
 export async function getBadgeRules(): Promise<BadgeRules> {
   await connection();
