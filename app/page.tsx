@@ -1,12 +1,13 @@
 import MenuList from "@/components/MenuList";
-import { getMenus } from "@/lib/menus";
+import { getBadgeRules, getMenus } from "@/lib/menus";
 
 export default async function Home() {
-  const menus = await getMenus();
+    const menus = await getMenus();
+    const rules = await getBadgeRules();
 
-  return (
-    <div>
-      <MenuList menus={menus} />
-    </div>
-  );
+    return (
+        <div>
+            <MenuList menus={menus} rules={rules} />
+        </div>
+    );
 }

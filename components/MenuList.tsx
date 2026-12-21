@@ -1,17 +1,17 @@
 import MenuCard from "./MenuCard";
-import { getMenus } from "@/lib/menus";
-import type { Menu } from "@/lib/types";
+import type { BadgeRules, Menu } from "@/lib/types";
 
 type MenuListProps = {
-  menus: Menu[];
+    menus: Menu[];
+    rules: BadgeRules;
 };
 
-export default async function MenuList({ menus }: MenuListProps) {
-  return (
-    <div>
-      {menus.map((menu) => (
-        <MenuCard key={menu.id} menu={menu} />
-      ))}
-    </div>
-  );
+export default async function MenuList({ menus, rules }: MenuListProps) {
+    return (
+        <div>
+            {menus.map((menu) => (
+                <MenuCard key={menu.id} menu={menu} rules={rules} />
+            ))}
+        </div>
+    );
 }
