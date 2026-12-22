@@ -32,6 +32,7 @@ export type Menu = {
     image_url: string;
     source_url: string;
     sold_out: boolean;
+    options: MenuOption[];
 };
 
 // BadgeRules 타입 정의
