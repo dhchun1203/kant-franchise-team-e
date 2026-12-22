@@ -28,3 +28,25 @@ CREATE TABLE badge_rules (
 );
 
 INSERT INTO badge_rules (low_sugar_max, high_protein_min, low_calorie_max) VALUES (10, 15, 100);
+
+-- 26.12.22 전대환
+-- 옵션 테이블
+CREATE TABLE options (
+  name text PRIMARY KEY,
+  price integer NOT NULL DEFAULT 0,
+  calories double precision NOT NULL DEFAULT 0,
+  carbs_g double precision NOT NULL DEFAULT 0,
+  protein_g double precision NOT NULL DEFAULT 0,
+  fat_g double precision NOT NULL DEFAULT 0,
+  sugar_g double precision NOT NULL DEFAULT 0,
+  sodium_mg double precision NOT NULL DEFAULT 0,
+  caffeine_mg double precision NOT NULL DEFAULT 0
+);
+ 
+-- 옵션 테이블을 메뉴 테이블에 연결하기 위한 테이블
+CREATE TABLE menu_options (
+  menu_id text NOT NULL REFERENCES menus(id) ON DELETE CASCADE,
+  option_name text NOT NULL REFERENCES options(name) ON DELETE CASCADE,
+  sort_order integer NOT NULL,
+  PRIMARY KEY (menu_id, option_name)
+);

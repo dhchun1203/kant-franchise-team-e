@@ -8,7 +8,7 @@
 .env*.local
 .env.*
 # 값을 비운 예시 파일은 올려서 팀원이 "어떤 이름이 필요한지" 알게 해요.
-!.env.example
+.env.example
 # DB 인증서 파일. 팀원끼리만 따로 주고받아요.
 certs/
 *.cert
