@@ -6,6 +6,7 @@ import { DatabaseError } from "pg";
 import { passwordCheck } from "@/lib/passwordCheck";
 import { revalidatePath } from "next/cache";
 import { startSession, endSession } from "@/lib/auth";
+import { redirect } from "next/navigation";
 
 // useActionState에 연결할 회원관리 서버 전용 함수들
 
@@ -181,7 +182,9 @@ export async function loginUser(
 
   // 5. startSession(user.user_id) 호출
   await startSession(user.user_id);
-  return "로그인되었습니다.";
+  // return "로그인되었습니다.";
+  // 6. 홈으로 이동
+  redirect("/");
 }
 
 // 로그아웃 함수 logoutUser
