@@ -50,3 +50,30 @@ CREATE TABLE menu_options (
   sort_order integer NOT NULL,
   PRIMARY KEY (menu_id, option_name)
 );
+
+
+
+
+
+
+
+
+
+
+
+-- 12.23. 이지혜 추가
+-- orders, order_items 테이블 생성
+
+CREATE TABLE orders (
+  order_id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  user_id integer NOT NULL REFERENCES users(user_id),  -- ON DELETE CASCADE (X) 회원이 탈퇴하더라도 주문 기록을 보존하는 방향 고려
+  total_price integer NOT NULL CHECK (total_price >=0),
+  create_at timestamptz DEFAULT now()
+  )
+
+CREATE TABLE order_items (
+  order_id integer REFERENCES orders(order_id) ON DELETE CASCASDE,
+  order_menu_name text REFERENCES menus(name),
+  order_qty integer NOT NULL
+  order_price integer NOT NULL
+)
