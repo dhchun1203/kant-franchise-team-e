@@ -70,6 +70,8 @@ export default function MenuDetail({ menu, rules }: MenuDetailProps) {
         <div>
           <div>
             <h2>내가 고른 한 잔(한 개)</h2>
+            {/* 고른 옵션까지 더한 가격 */}
+            <p>{unit.price.toLocaleString("ko-KR")}원</p>
             {/* 고른 값에 맞는 배지 */}
             <Badges badges={badges} />
           </div>
