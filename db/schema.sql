@@ -50,3 +50,49 @@ CREATE TABLE menu_options (
   sort_order integer NOT NULL,
   PRIMARY KEY (menu_id, option_name)
 );
+
+
+-- 26.12.22. 이지혜 추가
+-- 회원가입 (users) 테이블 생성
+CREATE TABLE users (
+    -- ID : 자동 증가, 기본키
+    user_id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    -- 회원 이름 : 필수, 앞뒤 공백제외 2~20자(시작, 끝값 모두 포함)
+    -- char_length 함수로 문자열에 포함된 문자의 개수를 반환
+    user_name text NOT NULL CHECK (char_length(trim(user_name)) BETWEEN 2 AND 20),
+    -- 이메일 : 필수, 중복 불가, @포함하며 @앞에 최소 한글자는 있어야 함, 대소문자 구분
+    -- position 함수 : position(찾을 문자열 in 대상 문자열) => 처음 등장하는 위치값을 반환
+    -- 위치값은 1부터 시작하므로 위치값이 1 이상이면 해당 문자가 포함되어 있다는 의미
+    -- 이메일 형식은 회원가입 시 서버에서 추가 검증
+    email text NOT NULL UNIQUE CHECK (position('@' in email)>1),
+    -- 비밀번호 : 필수
+    password text NOT NULL,
+    -- 가입 시각 : 필수, 자동으로 현재 시간 입력
+    created_at timestamptz NOT NULL DEFAULT now()
+);
+
+-- role 컬럼 추가
+ALTER TABLE users ADD COLUMN role text NOT NULL DEFAULT 'user' CHECK (role IN ('user','admin'));
+
+-- 연락처, 주소 추가
+ALTER TABLE users
+ADD COLUMN phone text,
+ADD COLUMN address text;
+
+-- Data API의 일반 사용자 접근을 비허용
+-- 행 단위 접근제어 활성화
+-- 전체 테이블 접근 권한 회수 (anon:로그인 하지 않은 사용자, authenticated:supabase auth로 로그인한 사용자)
+-- 회원 정보처럼 민감한 데이터는 일반 사용자가 Supabase API를 통해 직접 조회하거나 수정하지 못하도록 제한하고, Next.js 서버에서 인증과 권한을 확인한 뒤 처리하는 구조
+ALTER TABLE users ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON TABLE users FROM anon, authenticated;
+
+-- 세션 테이블 생성
+CREATE TABLE sessions (
+  session_id  text          PRIMARY KEY,
+  user_id     integer       NOT NULL REFERENCES users(user_id) ON DELETE CASCADE, 
+  created_at  timestamptz   NOT NULL DEFAULT now(),
+  expires_at  timestamptz   NOT NULL
+);
+
+ALTER TABLE sessions ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON TABLE sessions FROM anon, authenticated;
