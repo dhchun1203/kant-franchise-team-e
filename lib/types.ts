@@ -90,3 +90,8 @@ export type OrderItemOption = {
   order_option_price: number;
   order_option_qty: number;
 };
+
+// OrderResult 타입
+export type OrderResult = {
+  order_;
+};
