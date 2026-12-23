@@ -1,4 +1,3 @@
-import Header from "@/components/Header";
 import MenuList from "@/components/MenuList";
 import { getBadgeRules, getMenus } from "@/lib/menus";
 
@@ -8,7 +7,6 @@ export default async function Home() {
 
   return (
     <div>
-      <Header />
       <MenuList menus={menus} rules={rules} />
     </div>
   );
