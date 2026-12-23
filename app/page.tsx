@@ -1,13 +1,15 @@
+import Header from "@/components/Header";
 import MenuList from "@/components/MenuList";
 import { getBadgeRules, getMenus } from "@/lib/menus";
 
 export default async function Home() {
-    const menus = await getMenus();
-    const rules = await getBadgeRules();
+  const menus = await getMenus();
+  const rules = await getBadgeRules();
 
-    return (
-        <div>
-            <MenuList menus={menus} rules={rules} />
-        </div>
-    );
+  return (
+    <div>
+      <Header />
+      <MenuList menus={menus} rules={rules} />
+    </div>
+  );
 }
