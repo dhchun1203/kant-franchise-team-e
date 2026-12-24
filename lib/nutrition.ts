@@ -1,4 +1,16 @@
-import { BadgeRules, Menu, Total } from "./types";
+import { BadgeRules, CartItem, Menu, Total } from "./types";
+
+// 모든 칸이 0인 Total. 합계를 구할 때 출발점으로 쓴다.
+export const ZERO: Total = {
+  price: 0,
+  calories: 0,
+  carbs_g: 0,
+  protein_g: 0,
+  fat_g: 0,
+  sugar_g: 0,
+  sodium_mg: 0,
+  caffeine_mg: 0,
+};
 
 // 1일 기준치(식약처 기준치)
 export const DAILY: Total = {
@@ -92,6 +104,24 @@ export function makeCartKey(menuId: string, optionNames: string[]): string {
   const sorted = [...optionNames].sort();
   // 예) 메뉴id|샷 추가, 시럽 추가
   return menuId + "|" + sorted.join(",");
+}
+
+// 장바구니 전체 합계. 메뉴를 찾을 수 없는 줄은 건너뛴다.
+export function calcCartTotal(cart: CartItem[], menus: Menu[]): Total {
+  // 0 에서 출발해 한 줄씩 더한다.
+  let total = ZERO;
+  for (const item of cart) {
+    // 이 줄의 메뉴를 찾는다.
+    const menu = menus.find((m) => m.id === item.menuId);
+    if (!menu) {
+      continue;
+    }
+    // 옵션까지 더한 한 개의 값
+    const unit = calcUnit(menu, item.optionNames);
+    // 한 개 값에 수량을 곱해 합계에 더한다.
+    total = addTotal(total, multiplyTotal(unit, item.quantity));
+  }
+  return total;
 }
 
 export function getBadges(menu: Total, rules: BadgeRules): string[] {
