@@ -5,8 +5,10 @@
 import { useState } from "react";
 import Badges from "@/components/Badges";
 import NutritionTable from "@/components/NutritionTable";
-import { calcUnit, getBadges } from "@/lib/nutrition";
+import { calcUnit, getBadges, multiplyTotal } from "@/lib/nutrition";
 import type { BadgeRules, Menu } from "@/lib/types";
+import { useCart } from "@/context/CartContext";
+import Link from "next/link";
 
 // 부모가 넘겨주는 props의 모양
 type MenuDetailProps = {
@@ -15,19 +17,38 @@ type MenuDetailProps = {
 };
 
 export default function MenuDetail({ menu, rules }: MenuDetailProps) {
-  // 이 화면에서만 쓰는 상태: 고른 옵션 이름들
+  // 장바구니에 담는 함수를 꺼낸다
+  const { addToCart } = useCart();
+
+  // 이 화면에서만 쓰는 상태: 고른 옵션 이름들, 수량, 담은 뒤 안내 문구
   const [optionNames, setOptionNames] = useState<string[]>([]);
+  const [quantity, setQuantity] = useState(1);
+  const [message, setMessage] = useState("");
 
   // 상태 하나(optionNames)에서 여러 값을 계산해 낸다.
   const unit = calcUnit(menu, optionNames);
+
+  // 한 개 값 X 수량
+  const total = multiplyTotal(unit, quantity);
+
   // 옵션을 더한 값으로 배지를 다시 정한다
   const badges = getBadges(unit, rules);
 
   // 체크박스를 누르면 있으면 빼고, 없으면 넣는다.
   function toggleOption(name: string) {
+    // 옵션을 바꾸면 이전 안내 문구를 지운다
+    setMessage("");
     setOptionNames((prev) =>
       prev.includes(name) ? prev.filter((n) => n !== name) : [...prev, name],
     );
+  }
+
+  // 담기 버튼을 누르면 담고, 고른 값을 처음으로 되돌린다.
+  function handleAdd() {
+    addToCart(menu.id, optionNames, quantity);
+    setMessage("장바구니에 담았어요.");
+    setOptionNames([]);
+    setQuantity(1);
   }
 
   return (
@@ -78,6 +99,30 @@ export default function MenuDetail({ menu, rules }: MenuDetailProps) {
           {/* 기본 값과 고른 값을 비교하는 표 */}
           <NutritionTable base={menu} selected={unit} />
         </div>
+        {/* 수량과 담기 */}
+        <div>
+          {/* 수량이 1이면 더 줄일 수 없다 */}
+          <button
+            onClick={() => setQuantity(quantity - 1)}
+            disabled={quantity <= 1}
+          >
+            -
+          </button>
+          <span>{quantity}</span>
+          {/* 수량 1 늘리기 */}
+          <button onClick={() => setQuantity(quantity + 1)}>+</button>
+          {/* 버튼에 총 가격을 같이 보여 준다 */}
+          <button onClick={handleAdd}>
+            {total.price.toLocaleString("ko-KR")}원 담기
+          </button>
+        </div>
+
+        {/* 담은 뒤에만 안내와 장바구니 링크를 보여 준다 */}
+        {message && (
+          <p>
+            {message} <Link href="/cart">장바구니 보기</Link>
+          </p>
+        )}
       </div>
     </div>
   );
