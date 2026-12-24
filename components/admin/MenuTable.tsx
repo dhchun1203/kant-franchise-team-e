@@ -1,4 +1,5 @@
 // 메뉴 관리 표. 메뉴 목록을 받아 한 줄씩 그린다.
+import Link from "next/link";
 import { toggleSoldOut } from "@/app/admin/actions";
 import { Menu } from "@/lib/types";
 
@@ -23,6 +24,7 @@ export default function MenuTable({ menus }: MenuTableProps) {
             <th>당류</th>
             <th>단백질</th>
             <th>상태</th>
+            <th>수정</th>
           </tr>
         </thead>
         <tbody>
@@ -40,12 +42,18 @@ export default function MenuTable({ menus }: MenuTableProps) {
                 {/* 버튼 하나짜리 폼, 누르면 toggleSoldOut이 서버에서 실행된다. */}
                 <form action={toggleSoldOut}>
                   {/* 화면에는 안 보이는 칸, 어떤 메뉴인지 id를 같이 보낸다. */}
-                  <input type="hiden" name="id" value={menu.id} />
+                  <input type="hidden" name="id" value={menu.id} />
                   {/* 지금 상태를 버튼 글자로 보여 준다. */}
                   <button type="submit">
                     {menu.sold_out ? "품절" : "판매 중"}
                   </button>
                 </form>
+              </td>
+              <td>
+                {/* id에 ":"가 있어서 주소에 넣을 때 encodeURIComponent로 안전하게 바꾼다. */}
+                <Link href={"/admin/menus/" + encodeURIComponent(menu.id)}>
+                  수정
+                </Link>
               </td>
             </tr>
           ))}
