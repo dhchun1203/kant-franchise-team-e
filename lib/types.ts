@@ -64,7 +64,6 @@ export type Session = {
   expires_at: Date;
 };
 
-
 // 장바구니 한 줄. 같은 메뉴라도 옵션이 다르면 key가 달라 다른 줄이 된다.
 export type CartItem = {
   // 메뉴 id와 옵션 이름을 합친 값
@@ -76,7 +75,6 @@ export type CartItem = {
   // 수량
   quantity: number;
 };
-
 
 // Order 타입
 export type Order = {
@@ -106,5 +104,5 @@ export type OrderItemOption = {
 };
 
 // OrderResult 타입
-export type OrderResult = {
-  order_;
+// export type OrderResult = {
+//   order_;
