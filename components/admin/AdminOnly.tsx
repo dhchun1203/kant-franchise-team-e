@@ -16,7 +16,7 @@ export default async function AdminOnly({ children }: AdminOnlyProps) {
   if (!admin) {
     return (
       <p>
-        관리자만 볼 수 있습니다. <Link herf="/users/login">로그인</Link>
+        관리자만 볼 수 있습니다. <Link href="/users/login">로그인</Link>
       </p>
     );
   }
