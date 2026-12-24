@@ -86,6 +86,14 @@ export function calcUnit(menu: Menu, optionNames: string[]): Total {
   return notBelowZero(total);
 }
 
+// 장바구니 한 줄의 key. 옵션 순서가 달라도 같은 key가 되도록 정렬한다.
+export function makeCartKey(menuId: string, optionNames: string[]): string {
+  // 원본을 바꾸지 않게 복사한 뒤 정렬한다.
+  const sorted = [...optionNames].sort();
+  // 예) 메뉴id|샷 추가, 시럽 추가
+  return menuId + "|" + sorted.join(",");
+}
+
 export function getBadges(menu: Total, rules: BadgeRules): string[] {
   const badges: string[] = [];
 
