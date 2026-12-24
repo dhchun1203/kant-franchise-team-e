@@ -28,7 +28,7 @@ export default function Pagination({
             <strong>{number}</strong>
           ) : (
             <Link
-              href={`/admin?q=${encodeURIComponent(keyword)}$page=${number}`}
+              href={`/admin?q=${encodeURIComponent(keyword)}&page=${number}`}
             >
               {number}
             </Link>
