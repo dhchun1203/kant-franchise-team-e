@@ -5,14 +5,19 @@ import { Menu } from "@/lib/types";
 
 // 부모가 넘겨주는 props의 모양
 type MenuTableProps = {
+  // 이번 페이지에 보여 줄 메뉴들
   menus: Menu[];
+  // 검색에 맞는 메뉴 전체 개수
+  total: number;
 };
 
-export default function MenuTable({ menus }: MenuTableProps) {
+export default function MenuTable({ menus, total }: MenuTableProps) {
   return (
     <section>
       <h2>메뉴 관리</h2>
-      <p>총 {menus.length}개 메뉴</p>
+      <p>총 {total}개 메뉴</p>
+      {/* 검색에 맞는 메뉴가 없을 때 */}
+      {total === 0 && <p>검색 결과가 없습니다.</p>}
       <table>
         {/* 표 제목 줄 */}
         <thead>
