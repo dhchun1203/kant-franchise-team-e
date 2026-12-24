@@ -1,4 +1,5 @@
 // 메뉴 관리 표. 메뉴 목록을 받아 한 줄씩 그린다.
+import { toggleSoldOut } from "@/app/admin/actions";
 import { Menu } from "@/lib/types";
 
 // 부모가 넘겨주는 props의 모양
@@ -35,8 +36,17 @@ export default function MenuTable({ menus }: MenuTableProps) {
               <td>{menu.calories}kcal</td>
               <td>{menu.sugar_g}g</td>
               <td>{menu.protein_g}g</td>
-              {/* sold_out이 true면 품절 */}
-              <td>{menu.sold_out ? "품절" : "판매 중"}</td>
+              <td>
+                {/* 버튼 하나짜리 폼, 누르면 toggleSoldOut이 서버에서 실행된다. */}
+                <form action={toggleSoldOut}>
+                  {/* 화면에는 안 보이는 칸, 어떤 메뉴인지 id를 같이 보낸다. */}
+                  <input type="hiden" name="id" value={menu.id} />
+                  {/* 지금 상태를 버튼 글자로 보여 준다. */}
+                  <button type="submit">
+                    {menu.sold_out ? "품절" : "판매 중"}
+                  </button>
+                </form>
+              </td>
             </tr>
           ))}
         </tbody>
