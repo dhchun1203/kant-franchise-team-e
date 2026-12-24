@@ -47,7 +47,7 @@ export async function updateMenu(
     Number(formData.get("fat_g")),
     Number(formData.get("sugar_g")),
     Number(formData.get("sodium_mg")),
-    Number(formData.get("pcaffeine_mgrice")),
+    Number(formData.get("caffeine_mg")),
   ];
 
   // 숫자가 아니거나 0보다 작은 값이 하나라도 있으면 지정하지 않는다.
@@ -67,6 +67,36 @@ export async function updateMenu(
   if (result.rowCount === 0) return "메뉴를 찾을 수 없습니다.";
 
   // 바뀐 값이 보이도록 모든 화면을 새롷 그리게 한다.
+  revalidatePath("/", "layout");
+  return "저장되었습니다.";
+}
+
+// 배지 기준을 저장하는 updateBadgeRules 함수
+// badge_rules 표에는 id가 1인 줄 하나만 있다.
+const UPDATE_BADGE_RULES_SQL = `UPDATE badge_rulse SET low_sugar_max = $1, high_protein_min = $2, low_calorie_max = $3 WHERE id = 1`;
+
+export async function updateBadgeRulse(
+  prevState: string,
+  formData: FormData,
+): Promise<string> {
+  // 관리자가 아니면 여기서 멈춘다.
+  if (!(await isAdmin())) return "관리자만 수정할 수 있습니다.";
+
+  // 폼 값은 글자로 오므로 숫자로 바꾼다.
+  const numbers = [
+    Number(formData.get("low_sugar_max")),
+    Number(formData.get("high_protein_min")),
+    Number(formData.get("low_calorie_max")),
+  ];
+
+  // 숫자가 아니거나 0보다 작은 값이 하나라도 있으면 저장하지 않는다.
+  if (numbers.some((value) => Number.isNaN(value) || value < 0)) {
+    return "0 이상의  숫자를 입력해 주세요.";
+  }
+
+  await pool.query(UPDATE_BADGE_RULES_SQL, numbers);
+
+  // 배지는 홈과 상세에 모두 나오니 모든 화면을 새로 그리게 한다.
   revalidatePath("/", "layout");
   return "저장되었습니다.";
 }
