@@ -3,6 +3,7 @@ import { randomBytes } from "node:crypto";
 import { cookies } from "next/headers";
 import { connection } from "next/server";
 import { redirect } from "next/navigation";
+import { getUserById } from "./users";
 
 // startSession 함수 작성
 
@@ -68,4 +69,15 @@ export async function getCurrentUserId(): Promise<number | null> {
 export async function requireLogin() {
   const loginState = await getCurrentUserId();
   if (!loginState) redirect("/users/login");
+}
+
+export async function isAdmin(): Promise<boolean> {
+  // 1. 로그인한 회원 번호, 로그인 전이면 null
+  const userId = await getCurrentUserId();
+  // 2. 로그인하지 않았으면 관리자가 아니다
+  if (!userId) return false;
+  // 3. 번호로 회원 정보를 읽는다.
+  const user = await getUserById(userId);
+  // 4. role 칸이 "admin"일 때만 true. (?, 는 회원이 없을 때 오류 대신 undefined를 준다.)
+  return user?.role === "admin";
 }
