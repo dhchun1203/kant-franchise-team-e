@@ -1,3 +1,5 @@
+// 기존 주문 조회 페이지
+
 import { pool } from "@/lib/db";
 
 const TEST_SQL = `SELECT
