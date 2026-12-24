@@ -103,6 +103,16 @@ export type OrderItemOption = {
   order_option_qty: number;
 };
 
-// OrderResult 타입
-// export type OrderResult = {
-//   order_;
+// 주문 상세 JOIN 조회 결과의 한 행
+export type OrderDetailRow = {
+  order_id: number;
+  total_price: number;
+  order_item_id: number;
+  order_menu_name: string;
+  order_price: number;
+  order_qty: number;
+  order_item_option_id: number | null;
+  order_option_name: string | null;
+  order_option_price: number | null;
+  order_option_qty: number | null;
+};
