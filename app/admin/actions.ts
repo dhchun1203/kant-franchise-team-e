@@ -73,7 +73,7 @@ export async function updateMenu(
 
 // 배지 기준을 저장하는 updateBadgeRules 함수
 // badge_rules 표에는 id가 1인 줄 하나만 있다.
-const UPDATE_BADGE_RULES_SQL = `UPDATE badge_rulse SET low_sugar_max = $1, high_protein_min = $2, low_calorie_max = $3 WHERE id = 1`;
+const UPDATE_BADGE_RULES_SQL = `UPDATE badge_rules SET low_sugar_max = $1, high_protein_min = $2, low_calorie_max = $3 WHERE id = 1`;
 
 export async function updateBadgeRulse(
   prevState: string,
