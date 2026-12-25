@@ -161,3 +161,31 @@ export async function createMenu(
   // 방금 등록한 메뉴가 바로 보이도록, 그 이름으로 검색한 화면으로 보낸다.
   redirect("/admin?q=" + encodeURIComponent(name));
 }
+
+// 5. 메뉴를 지우는 deleteMEnu 함수
+// 이 메뉴의 옵션 연결(menu_options)은 DB가 같이 지운다. (표를 만들 때 ON DELETE CASCADE를 넣었다.)
+const DELETE_MENU_SQL = `DELETE FROM menus WHERE id = $1`;
+
+export async function deleteMenu(
+  prevState: string,
+  formData: FormData,
+): Promise<string> {
+  // 관리자가 아니면 여기서 멈춘다.
+  if (!(await isAdmin())) return "관리자만 삭제할 수 있습니다.";
+
+  const id = String(formData.get("id"));
+
+  // 다른 표에서 쓰고 있는 메뉴면 DB가 삭제를 거절하고 오류를 낸다. 그떄는 안내 문구를 돌려준다.
+  try {
+    await pool.query(DELETE_MENU_SQL, [id]);
+  } catch (error) {
+    console.error("메뉴 삭제 실패", error);
+    return "삭제하지 못했습니다. 대신 품절로 바꿔 주세요.";
+  }
+
+  // 바뀐 값이 보이도록 모든 화면을 새로 그리게 한다.
+  revalidatePath("/", "layout");
+  // 지운 메뉴의 수정 화면에 남아 있지 않게 관리자 페이지로 보낸다.
+  // redirect는 오류를 던지는 방식으로 이동해서 try 안에 쓰면 안된다.
+  redirect("/admin");
+}
