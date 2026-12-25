@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import AdminOnly from "@/components/admin/AdminOnly";
 import MenuEditor from "@/components/admin/MenuEditor";
 import { getMenuById } from "@/lib/menus";
+import DeleteMenuButton from "@/components/admin/DeleteMenuButton";
 
 // params에 주소의 [id] 값이 들어 있다.
 export default async function AdminMenuPage({
@@ -27,6 +28,8 @@ export default async function AdminMenuPage({
       {/* 주소를 직접 쳐서 들어와도 관리자에게만 폼이 보인다. */}
       <AdminOnly>
         <MenuEditor menu={menu} />
+        {/* 삭제 버튼은 저장 버튼과 떨어뜨려 폼 아래에 둔다. */}
+        <DeleteMenuButton id={menu.id} name={menu.name} />
       </AdminOnly>
     </div>
   );
