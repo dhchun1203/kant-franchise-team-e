@@ -75,3 +75,44 @@ export type CartItem = {
   // 수량
   quantity: number;
 };
+
+// Order 타입
+export type Order = {
+  order_id: number;
+  user_id: number;
+  total_price: number;
+  create_at: Date;
+};
+
+// OrderItem 타입
+export type OrderItem = {
+  order_item_id: number;
+  order_id: number;
+  order_menu_id: string;
+  order_menu_name: string;
+  order_qty: number;
+  order_price: number;
+};
+
+// OrderItemOption 타입
+export type OrderItemOption = {
+  order_item_option_id: number;
+  order_item_id: number;
+  order_option_name: string;
+  order_option_price: number;
+  order_option_qty: number;
+};
+
+// 주문 상세 JOIN 조회 결과의 한 행
+export type OrderDetailRow = {
+  order_id: number;
+  total_price: number;
+  order_item_id: number;
+  order_menu_name: string;
+  order_price: number;
+  order_qty: number;
+  order_item_option_id: number | null;
+  order_option_name: string | null;
+  order_option_price: number | null;
+  order_option_qty: number | null;
+};

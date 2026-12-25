@@ -64,8 +64,13 @@ export async function getCurrentUserId(): Promise<number | null> {
   return result.rows[0]?.user_id ?? null;
 }
 
-// 로그인 필요 페이지 접근 제한 함수 requireLogin
+// 12.24. 이지혜 수정
+// 로그인 필요 페이지 접근 제한 함수 requireLogin + 로그인 되어있으면 회원아이디 반환
 export async function requireLogin() {
-  const loginState = await getCurrentUserId();
-  if (!loginState) redirect("/users/login");
+  const userId = await getCurrentUserId();
+
+  if (!userId) redirect("/users/login");
+
+  // 로그인 상태라면 회원 ID 반환
+  return userId;
 }

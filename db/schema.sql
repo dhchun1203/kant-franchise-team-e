@@ -96,3 +96,43 @@ CREATE TABLE sessions (
 
 ALTER TABLE sessions ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON TABLE sessions FROM anon, authenticated;
+
+
+
+-- 12.23. 이지혜 추가
+-- orders, order_items, order_item_options 테이블 생성
+
+CREATE TABLE orders (
+  order_id integer    GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  user_id integer     NOT NULL REFERENCES users(user_id),  -- ON DELETE CASCADE (X) 회원이 탈퇴하더라도 주문 기록을 보존하는 방향 고려
+  total_price integer NOT NULL CHECK (total_price >=0),
+  create_at timestamptz NOT NULL DEFAULT now()
+  );
+
+CREATE TABLE order_items (
+  order_item_id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  order_id integer      NOT NULL REFERENCES orders(order_id) ON DELETE CASCADE,
+  order_menu_id text    NOT NULL REFERENCES menus(id), -- 주문 들어갔으면 메뉴 삭제 불가
+  order_menu_name text  NOT NULL, -- 주문 당시 메뉴 이름 보존
+  order_qty integer     NOT NULL DEFAULT 1 CHECK (order_qty >=1),
+  order_price integer   NOT NULL CHECK (order_price >=0)
+);
+
+CREATE TABLE order_item_options (
+  order_item_option_id       integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  order_item_id integer      NOT NULL REFERENCES order_items(order_item_id) ON DELETE CASCADE,
+  order_option_name text     NOT NULL REFERENCES options(name),
+  order_option_price integer NOT NULL CHECK (order_option_price >= 0),
+  order_option_qty integer   NOT NULL DEFAULT 1 CHECK (order_option_qty >= 1)
+);
+
+-- 테스트 주문데이터
+
+INSERT INTO orders (user_id, total_price) VALUES (4, 3400);
+INSERT INTO order_items (order_id, order_menu_id, order_menu_name, order_qty, order_price) VALUES (1,'compose:303762', '아이스 카페라떼', 1, 2900);
+INSERT INTO order_item_options (order_item_id, order_option_name, order_option_price, order_option_qty) VALUES(1,'샷 추가(+500원)',500,1);
+
+-- 조회 확인 쿼리 (정상 join 확인 완료)
+SELECT * FROM orders AS O
+INNER JOIN order_items AS oi ON o.order_id = oi.order_id
+LEFT JOIN order_item_options AS op ON oi.order_item_id = op.order_item_id;

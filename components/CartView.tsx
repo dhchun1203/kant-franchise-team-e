@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCart } from "@/context/CartContext";
 import { calcCartTotal, calcUnit } from "@/lib/nutrition";
 import { Menu } from "@/lib/types";
@@ -85,6 +86,8 @@ export default function CartView({ menus }: CartViewProps) {
       <div>
         <p>총 결제 금액</p>
         <p>{total.price.toLocaleString("ko-KR")}원</p>
+        {/* 주문서로 이동. 로그인하지 않았으면 로그인 화면으로 간다 */}
+        <Link href="/orders/new">주문하기</Link>
       </div>
     </div>
   );
