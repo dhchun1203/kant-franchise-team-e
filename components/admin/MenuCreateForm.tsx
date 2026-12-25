@@ -22,7 +22,7 @@ export default function MenuCreateForm({
 
   return (
     <div>
-      <form action="formAction">
+      <form action={formAction}>
         <div>
           <label>
             브랜드 {/* list에 datalist의 id를 적으면 추천 목록이 뜬다. */}
