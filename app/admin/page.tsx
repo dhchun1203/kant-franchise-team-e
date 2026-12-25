@@ -20,6 +20,8 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
       {/* 관리자가 아니면 왼쪽 내용 대신 안내 문구가 나온다. */}
       <AdminOnly>
         <p>메뉴의 가격, 영양, 품질을 관리하는 화면입니다.</p>
+        {/* 회원 목록 페이지로 가는 링크 */}
+        <Link href="/admin/users">회원 관리</Link>
         {/* 검색어가 없으면 빈 글자, 페이지가 없거나 숫자가 아니면 1을 넘긴다. */}
         <AdminContent
           keyword={String(q ?? "").trim()}
