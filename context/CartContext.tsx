@@ -22,6 +22,7 @@ type CartValue = {
   addToCart: (menuId: string, optionNames: string[], quantity: number) => void;
   changeQuantity: (key: string, quantity: number) => void;
   removeFromCart: (key: string) => void;
+  clearCart: () => void;
 };
 
 // 처음값을 null로 두고, useCart()에서 Provider 밖에서 쓰면 바로 알려준다.
@@ -95,6 +96,11 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     setCart((prev) => prev.filter((item) => item.key !== key));
   }
 
+  // 장바구니를 모두 비운다. (주문이 끝났을 때)
+  function clearCart() {
+    setCart([]);
+  }
+
   // 안쪽 컴포넌트에 내려보낼 값과 함수
   const value: CartValue = {
     ready,
@@ -103,6 +109,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     addToCart,
     changeQuantity,
     removeFromCart,
+    clearCart,
   };
 
   // children 안의 모든 컴포넌트가 value를 쓸 수 있다.

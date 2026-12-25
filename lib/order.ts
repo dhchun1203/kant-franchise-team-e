@@ -87,42 +87,63 @@ export async function createOrder(
 
   // orders 테이블에 저장(user_id, total_price)
   const ORDERS_INSERT_SQL = `INSERT INTO orders (user_id, total_price) VALUES ($1, $2) RETURNING order_id`;
-  const ordersResult = await pool.query<{ order_id: number }>(
-    ORDERS_INSERT_SQL,
-    [userId, totalPrice],
-  );
-  const orderId = ordersResult.rows[0].order_id;
 
   // order_items 테이블에 저장(order_id, order_menu_id, order_menu_name, order_qty, order_price)
   const ORDER_ITEMS_INSERT_SQL = `
   INSERT INTO order_items (order_id, order_menu_id, order_menu_name, order_qty, order_price) VALUES ($1, $2, $3, $4, $5) 
   RETURNING order_item_id
   `;
-  for (const menu of orderMenus) {
-    // 주문 메뉴 하나씩 저장
-    const orderItemsResult = await pool.query<{ order_item_id: number }>(
-      ORDER_ITEMS_INSERT_SQL,
-      [orderId, menu.menuId, menu.menuName, menu.quantity, menu.menuPrice],
-    );
 
-    // 생성된 주문 아이템 번호 저장
-    const orderItemId = orderItemsResult.rows[0].order_item_id;
-
-    // order_item_options 테이블에 저장(order_item_id, order_option_name, order_option_price, order_option_qty)
-    const ORDER_ITEM_OPTIONS_SQL = `INSERT INTO order_item_options (order_item_id, order_option_name, order_option_price)
+  // order_item_options 테이블에 저장(order_item_id, order_option_name, order_option_price)
+  const ORDER_ITEM_OPTIONS_SQL = `INSERT INTO order_item_options (order_item_id, order_option_name, order_option_price)
     VALUES ($1, $2, $3)`;
 
-    for (const item of menu.selectedOptions) {
-      await pool.query(ORDER_ITEM_OPTIONS_SQL, [
-        orderItemId,
-        item.optionName,
-        item.optionPrice,
-      ]);
-    }
-  }
+  // 세 테이블 저장을 한 묶음(트랜잭션)으로 처리한다.
+  // 묶음은 같은 연결에서만 되기 때문에 pool에서 연결 하나를 빌려 끝까지 쓴다.
+  const client = await pool.connect();
 
-  // 주문 Id 반환
-  return orderId;
+  try {
+    // 묶음 시작
+    await client.query("BEGIN");
+
+    const ordersResult = await client.query<{ order_id: number }>(
+      ORDERS_INSERT_SQL,
+      [userId, totalPrice],
+    );
+    const orderId = ordersResult.rows[0].order_id;
+
+    for (const menu of orderMenus) {
+      // 주문 메뉴 하나씩 저장
+      const orderItemsResult = await client.query<{ order_item_id: number }>(
+        ORDER_ITEMS_INSERT_SQL,
+        [orderId, menu.menuId, menu.menuName, menu.quantity, menu.menuPrice],
+      );
+
+      // 생성된 주문 아이템 번호 저장
+      const orderItemId = orderItemsResult.rows[0].order_item_id;
+
+      for (const item of menu.selectedOptions) {
+        await client.query(ORDER_ITEM_OPTIONS_SQL, [
+          orderItemId,
+          item.optionName,
+          item.optionPrice,
+        ]);
+      }
+    }
+
+    // 모두 성공했으면 확정
+    await client.query("COMMIT");
+
+    // 주문 Id 반환
+    return orderId;
+  } catch (error) {
+    // 하나라도 실패하면 이 주문에서 저장한 것을 모두 취소
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    // 빌린 연결을 돌려준다
+    client.release();
+  }
 }
 
 // 주문 상세 내역 조회 함수 getOrderById
@@ -140,7 +161,8 @@ export async function getOrderById(orderId: string, userId: number) {
     op.order_option_price,
     op.order_option_qty FROM orders AS O
   INNER JOIN order_items AS oi ON o.order_id = oi.order_id
-  LEFT JOIN order_item_options AS op ON oi.order_item_id = op.order_item_id WHERE o.order_id=$1 AND o.user_id=$2`;
+  LEFT JOIN order_item_options AS op ON oi.order_item_id = op.order_item_id WHERE o.order_id=$1 AND o.user_id=$2
+  ORDER BY oi.order_item_id, op.order_item_option_id`;
 
   const result = await pool.query<OrderDetailRow>(GET_ORDER_DETAIL_SQL, [
     orderId,

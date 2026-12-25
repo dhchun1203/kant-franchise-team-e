@@ -2,59 +2,90 @@
 
 import { placeOrder } from "@/app/orders/actions";
 import { useCart } from "@/context/CartContext";
-import { CartItem } from "@/lib/types";
+import { calcCartTotal, calcUnit } from "@/lib/nutrition";
+import type { Menu } from "@/lib/types";
+import { useRouter } from "next/navigation";
 import { useActionState } from "react";
 
-// 테스트 데이터
-// const testCart: CartItem[] = [
-//   {
-//     key: "compose:303760-default",
-//     menuId: "compose:303760",
-//     optionNames: [],
-//     quantity: 3,
-//   },
-// ];
+// 부모 페이지로부터 전달받을 props의 타입
+type OrderFormProps = {
+  menus: Menu[];
+};
 
-export default function OrderForm() {
-  const [state, formAction, pending] = useActionState(placeOrder, "");
+export default function OrderForm({ menus }: OrderFormProps) {
+  const router = useRouter();
+  const { ready, cart, cartCount, clearCart } = useCart();
 
-  const cartContext = useCart();
-  const cartItems: CartItem[] = cartContext.cart;
-  const cartCount: number = cartContext.cartCount;
-  // 테스트
-  // const cartItems: CartItem[] = testCart;
-  // const cartCount = testCart.reduce((sum, item) => sum + item.quantity, 0);
+  // 결제하기를 누르면 실행된다.
+  async function submitOrder(prev: number | string, formData: FormData) {
+    const result = await placeOrder(prev, formData);
+
+    // 숫자(주문번호)가 오면 성공 -> 장바구니를 비우고 주문 상세로 이동
+    if (typeof result === "number") {
+      clearCart();
+      // push가 아니라 replace: 뒤로 가기를 눌러도 끝난 주문서로 돌아오지 않는다.
+      router.replace(`/orders/${result}?completed=true`);
+    }
+    return result;
+  }
+
+  const [state, formAction, pending] = useActionState(submitOrder, "");
+
+  // 주문 성공 후 이동하는 동안 보여 준다. (장바구니를 비워서 아래 빈 화면이 잠깐 나오는 것을 막는다)
+  if (typeof state === "number") {
+    return <p>주문 상세로 이동 중...</p>;
+  }
+
+  // 브라우저에 저장된 장바구니를 다 꺼내기 전에는 기다린다.
+  if (!ready) {
+    return <p>불러오는 중...</p>;
+  }
+
+  if (cart.length === 0) {
+    return <p>주문할 메뉴가 없어요. 장바구니에 먼저 담아 주세요.</p>;
+  }
+
+  // 장바구니 전체 합계
+  const total = calcCartTotal(cart, menus);
 
   return (
     <article>
-      {cartContext.cart.map((item: CartItem) => (
-        <div key={item.key}>
-          <div>메뉴 이름</div>
-          <div>수량 {item.quantity}</div>
-          <div>가격 (장바구니에서 넘어오는 데이터 확인) </div>
-          {item.optionNames?.map((option) => (
-            <div key={option}>
-              <div>옵션 {option} </div>
-              <div>옵션 가격 (장바구니에서 넘어오는 데이터 확인)</div>
-            </div>
-          ))}
-          <br />
-        </div>
-      ))}
-      <div>전체 아이템 개수 {cartCount}</div>
-      <div>전체 가격 (장바구니에서 넘어오는 데이터 확인)</div>
+      {cart.map((item) => {
+        // 담은 id로 메뉴 정보를 찾는다.
+        const menu = menus.find((m) => m.id === item.menuId);
+        // DB에서 메뉴가 사라졌으면 그 줄은 건너뛴다.
+        if (!menu) {
+          return null;
+        }
+        // 옵션까지 더한 한 개의 값
+        const unit = calcUnit(menu, item.optionNames);
+
+        return (
+          <div key={item.key}>
+            <p>{menu.name}</p>
+            <p>
+              {item.optionNames.length > 0
+                ? item.optionNames.join(", ")
+                : "옵션 없음"}
+            </p>
+            <p>수량 {item.quantity}개</p>
+            {/* 한 개 가격 x 수량 */}
+            <p>{(unit.price * item.quantity).toLocaleString("ko-KR")}원</p>
+          </div>
+        );
+      })}
+
+      <p>총 수량 {cartCount}개</p>
+      <p>총 결제금액 {total.price.toLocaleString("ko-KR")}원</p>
+
       <form action={formAction}>
         {/* 장바구니 데이터 전달용 hidden */}
-        <input
-          type="hidden"
-          name="cartItems"
-          value={JSON.stringify(cartItems)}
-        />
+        <input type="hidden" name="cartItems" value={JSON.stringify(cart)} />
         <button type="submit" disabled={pending}>
           {pending ? "결제 처리 중..." : "결제하기"}
         </button>
-        {/* 주문 실패 문구가 나오면 -> 실패 */}
-        {typeof state === "string" && <p>{state}</p>}
+        {/* 주문 실패 문구가 있을 때만 출력 */}
+        {state && <p>{state}</p>}
       </form>
     </article>
   );

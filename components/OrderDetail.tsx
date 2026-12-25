@@ -7,11 +7,58 @@ type OrderDetailProps = {
   orderRows: OrderDetailRow[];
 };
 
+// 화면에 보여 줄 주문 메뉴 하나
+type OrderedMenu = {
+  id: number;
+  name: string;
+  // 옵션까지 더한 한 개 가격
+  unitPrice: number;
+  quantity: number;
+  optionNames: string[];
+};
+
+// 조회 결과는 옵션마다 한 줄이라, 옵션이 2개면 같은 메뉴가 2줄로 온다.
+// order_item_id가 같은 줄끼리 모아 메뉴 하나로 만든다.
+function groupByMenu(orderRows: OrderDetailRow[]): OrderedMenu[] {
+  const orderedMenus: OrderedMenu[] = [];
+
+  for (const row of orderRows) {
+    // 이미 만든 메뉴가 있는지 찾는다.
+    let menu = orderedMenus.find((m) => m.id === row.order_item_id);
+
+    // 처음 나온 메뉴면 새로 만든다.
+    if (!menu) {
+      menu = {
+        id: row.order_item_id,
+        name: row.order_menu_name,
+        unitPrice: row.order_price,
+        quantity: row.order_qty,
+        optionNames: [],
+      };
+      orderedMenus.push(menu);
+    }
+
+    // 옵션이 있는 줄이면 이름과 가격을 더한다. (옵션이 없으면 null)
+    if (row.order_option_name !== null) {
+      menu.optionNames.push(row.order_option_name);
+      menu.unitPrice += row.order_option_price ?? 0;
+    }
+  }
+
+  return orderedMenus;
+}
+
 export default function OrderDetail({
   id,
   completed,
   orderRows,
 }: OrderDetailProps) {
+  const orderedMenus = groupByMenu(orderRows);
+  const totalQuantity = orderedMenus.reduce(
+    (sum, menu) => sum + menu.quantity,
+    0,
+  );
+
   return (
     <div>
       {/* 결제 직후에만 주문 완료 메시지 출력 */}
@@ -25,24 +72,24 @@ export default function OrderDetail({
       <h3>주문번호 : {id}</h3>
 
       {/* 주문 메뉴별 출력 */}
-      {orderRows.map((row) => (
-        <div key={`${row.order_item_id}-${row.order_item_option_id}`}>
-          <p>{row.order_menu_name}</p>
-          <p>가격 : {row.order_price}원</p>
-          <p>수량 : {row.order_qty}</p>
-          <div>
-            {row.order_option_name && <p>옵션 :{row.order_option_name}</p>}
-          </div>
-          {row.order_option_price && <p>옵션 가격 :{row.order_option_price}</p>}
+      {orderedMenus.map((menu) => (
+        <div key={menu.id}>
+          <p>{menu.name}</p>
+          <p>
+            {menu.optionNames.length > 0
+              ? menu.optionNames.join(", ")
+              : "옵션 없음"}
+          </p>
+          <p>수량 {menu.quantity}개</p>
+          {/* 한 개 가격 x 수량 */}
+          <p>{(menu.unitPrice * menu.quantity).toLocaleString("ko-KR")}원</p>
         </div>
       ))}
 
-      <p>
-        총 수량: {orderRows.reduce((sum, order) => sum + order.order_qty, 0)}개
-      </p>
+      <p>총 수량 {totalQuantity}개</p>
 
       {/* 전체 결제금액은 반복문 밖에서 한 번만 출력 */}
-      <p>총 결제금액: {orderRows[0]?.total_price}원</p>
+      <p>총 결제금액 {orderRows[0].total_price.toLocaleString("ko-KR")}원</p>
     </div>
   );
 }
