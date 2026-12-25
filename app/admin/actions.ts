@@ -1,9 +1,12 @@
 // 이 파일의 함수는 모두 서버에서만 실행된다는 표시 (Server Action)
 "use server";
 
+// 관리자 기능에 쓰는 서버 전용 함수들
+import { randomUUID } from "crypto";
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { isAdmin } from "@/lib/auth";
 import { pool } from "@/lib/db";
-import { revalidatePath } from "next/cache";
 
 // 관리자 기능에 쓰는 서버 전용 함수들
 
@@ -99,4 +102,62 @@ export async function updateBadgeRulse(
   // 배지는 홈과 상세에 모두 나오니 모든 화면을 새로 그리게 한다.
   revalidatePath("/", "layout");
   return "저장되었습니다.";
+}
+
+// 4. 새 메뉴를 저장하는 createMenu 함수
+// source_url은 원래 데이터를 가져온 주소다. 직접 등록한 메뉴는 없으니 빈 글자를 넣는다.
+// sold_out은 적지 않으면 DB가 false(판매 중)로 채운다.
+const CREATE_MENU_SQL = `INSERT INTO menus (id, brand, category, name, image_url, source_url, price, calories, carbs_g, protein_g, fat_g, sugar_g, sodium_mg, caffeine_mg) VALUES ($1, $2, $3, $4, $5, '', $6, $7, $8, $9, $10, $11, $12, $13)`;
+
+export async function createMenu(
+  prevState: string,
+  formData: FormData,
+): Promise<string> {
+  // 관리자가 아니면 여기서 멈춘다.
+  if (!(await isAdmin())) return "관리자만 등록할 수 있습니다.";
+
+  // 글자 칸은 앞뒤 공백을 지운다.
+  const brand = String(formData.get("brand") ?? "").trim();
+  const category = String(formData.get("category") ?? "").trim();
+  const name = String(formData.get("name") ?? "").trim();
+  const imageUrl = String(formData.get("image_url") ?? "").trim();
+
+  // 하나라도 비어 있으면 저장하지 않는다.
+  if (!brand || !category || !name) {
+    return "브랜드, 분류, 이름을 모두 입력해 주세요.";
+  }
+  if (!imageUrl.startsWith("https://")) {
+    return "이미지 주소는 https:// 로 시작해야 합니다.";
+  }
+
+  // 숫자 칸을 꺼내 확인한다. updateMenu와 같은 방식이다.
+  const numbers = [
+    Number(formData.get("price")),
+    Number(formData.get("calories")),
+    Number(formData.get("carbs_g")),
+    Number(formData.get("protein_g")),
+    Number(formData.get("fat_g")),
+    Number(formData.get("sugar_g")),
+    Number(formData.get("sodium_mg")),
+    Number(formData.get("caffeine_mg")),
+  ];
+  if (numbers.some((value) => Number.isNaN(value) || value < 0)) {
+    return "0 이상의 숫자를 입력해 주세요.";
+  }
+
+  // 메뉴 id는 겹치면 안된다. randomUUID()가 겹치지 않는 글자를 만들어 준다.
+  const id = "admin:" + randomUUID();
+  await pool.query(CREATE_MENU_SQL, [
+    id,
+    brand,
+    category,
+    name,
+    imageUrl,
+    ...numbers,
+  ]);
+
+  // 바뀐 값이 보이도록 모든 화면을 새로 그리게 한다.
+  revalidatePath("/", "layout");
+  // 방금 등록한 메뉴가 바로 보이도록, 그 이름으로 검색한 화면으로 보낸다.
+  redirect("/admin?q=" + encodeURIComponent(name));
 }
