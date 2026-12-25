@@ -4,6 +4,8 @@ import AdminOnly from "@/components/admin/AdminOnly";
 import BadgeRulseForm from "@/components/admin/BadgeRulesForm";
 import MenuTable from "@/components/admin/MenuTable";
 import Pagination from "@/components/admin/Pagination";
+import SummaryCards from "@/components/admin/SummaryCards";
+import { getAdminSummary } from "@/lib/admin";
 import { getBadgeRules, getMenus } from "@/lib/menus";
 
 // 한 페이지에 보여 줄 메뉴 수
@@ -44,6 +46,8 @@ async function AdminContent({ keyword, page }: AdminContentProps) {
   const menus = await getMenus();
   // DB에서 배지 기준 한 줄을 읽는다.
   const rules = await getBadgeRules();
+  // DB에서 전체 회원 수와 상품 수를 읽는다.
+  const summary = await getAdminSummary();
 
   // 1. 검색: 이름이나 브랜드에 검색어가 들어 있는 메뉴만 남긴다. (대소문자는 구분하지 않는다)
   const found = menus.filter((menu) =>
@@ -63,6 +67,9 @@ async function AdminContent({ keyword, page }: AdminContentProps) {
 
   return (
     <div>
+      {/* 요약 카드 */}
+      <SummaryCards summary={summary} />
+
       {/* 배지 기준 폼 */}
       <BadgeRulseForm rules={rules} />
 
