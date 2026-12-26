@@ -116,3 +116,22 @@ export type OrderDetailRow = {
   order_option_price: number | null;
   order_option_qty: number | null;
 };
+
+// 마이페이지에 보여 줄 주문 메뉴 하나
+export type MyOrderLine = {
+  menuName: string;
+  // 고른 옵션 이름들
+  optionNames: string[];
+  // 수량
+  quantity: number;
+};
+
+// 마이페이지에 보여 줄 주문 한 건
+export type MyOrder = {
+  orderId: number;
+  totalPrice: number;
+  // 주문한 시각
+  createdAt: Date;
+  // 이 주문에 담긴 메뉴들
+  lines: MyOrderLine[];
+};
