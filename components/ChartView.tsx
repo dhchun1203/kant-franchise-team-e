@@ -34,6 +34,11 @@ export function ChartView({ periodSales, categorySales }: ChartViewProps) {
     "#B39DDB",
     "#E5989B",
     "#87C9C3",
+    "#8D6E63",
+    "#F4845F",
+    "#5C6BC0",
+    "#A3B18A",
+    "#90A4AE",
   ];
   // 색상이 지정된 카테고리별 매출 배열
   const coloredCategorySales = categorySales.map((item, index) => ({

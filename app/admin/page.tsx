@@ -7,6 +7,9 @@ import Pagination from "@/components/admin/Pagination";
 import SummaryCards from "@/components/admin/SummaryCards";
 import { getAdminSummary } from "@/lib/admin";
 import { getBadgeRules, getMenus } from "@/lib/menus";
+import DailySummary from "@/components/DailySummary";
+import SalesCharts from "@/components/SalesCharts";
+import OrderList from "@/components/OrderList";
 
 // 한 페이지에 보여 줄 메뉴 수
 const PAGE_SIZE = 10;
@@ -69,6 +72,15 @@ async function AdminContent({ keyword, page }: AdminContentProps) {
     <div>
       {/* 요약 카드 */}
       <SummaryCards summary={summary} />
+
+      {/* 오늘 주문 건수와 매출액 */}
+      <DailySummary />
+
+      {/* 매출 차트 3개 */}
+      <SalesCharts />
+
+      {/* 전체 주문 내역 */}
+      <OrderList />
 
       {/* 배지 기준 폼 */}
       <BadgeRulseForm rules={rules} />
