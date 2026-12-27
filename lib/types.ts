@@ -75,3 +75,26 @@ export type CartItem = {
   // 수량
   quantity: number;
 };
+
+// 주문조회시 주문건별 타입 OrderSummary
+export type OrderSummary = {
+  order_id: number;
+  user_id: number;
+  order_summary: string;
+  total_price: number;
+  create_at: Date;
+};
+
+// 기간별 주문건수 및 매출액 조회 타입 SalesSummary
+export type SalesSummary = {
+  sales_count: number;
+  sales_amount: number;
+  sales_date: Date;
+};
+
+// 카테고리별 판매량 조회 CategorySales
+export type CategorySales = {
+  category: string;
+  category_count: number;
+  category_amount: number;
+};
