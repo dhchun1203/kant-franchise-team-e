@@ -1,5 +1,5 @@
 import { pool } from "./db";
-import type { CartItem, OrderDetailRow } from "./types";
+import type { CartItem, MyOrder, OrderDetailRow } from "./types";
 import { getMenuById } from "./menus";
 
 // 주문 정보 DB 저장 함수 createOrder
@@ -170,4 +170,35 @@ export async function getOrderById(orderId: string, userId: number) {
   ]);
 
   return result.rows;
+}
+
+// 내 주문 목록 조회 함수 getMyOrders(최근 주문이 위로)
+export async function getMyOrders(userId: number): Promise<MyOrder[]> {
+  // 이 회원의 주문을 최근 순서로 읽는다.
+  const orderResult = await pool.query(
+    `SELECT order_id AS "orderId", total_price AS "totalPrice", create_at AS "createAt"
+     FROM orders WHERE user_id = $1 ORDER BY create_at DESC`,
+    [userId],
+  );
+
+  // 주문 번호만 모은다.
+  const orderIds = orderResult.rows.map((row) => row.orderId);
+
+  // 내 주문들의 메뉴를 한 번에 읽는다. ANY($1)은 "배열 안의 값 중 하나"라는 의미
+  // ARRAY(SELECT ...)는 그 메뉴의 옵션 이름들을 배열 하나로 모은다.
+  const lineResult = await pool.query(
+    `SELECT oi.order_id AS "orderId", oi.order_menu_name AS "menuName", oi.order_qty AS quantity,
+       ARRAY(
+         SELECT op.order_option_name FROM order_item_options AS op
+         WHERE op.order_item_id = oi.order_item_id ORDER BY op.order_item_option_id
+       ) AS "optionNames"
+     FROM order_items AS oi WHERE oi.order_id = ANY($1) ORDER BY oi.order_item_id`,
+    [orderIds],
+  );
+
+  // 주문마다 자기 메뉴만 골라 붙인다
+  return orderResult.rows.map((row) => ({
+    ...row,
+    lines: lineResult.rows.filter((line) => line.orderId === row.orderId),
+  }));
 }
