@@ -30,7 +30,9 @@ export default async function Header() {
         </div>
       ) : (
         <div className="flex">
-          <div>내 정보(마이페이지) 버튼 추가 예정</div>
+          <div>
+            <Link href="/mypage"> 마이페이지 </Link>
+          </div>
           <form action={logoutUser}>
             <button>로그아웃</button>
           </form>
