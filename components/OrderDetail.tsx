@@ -60,27 +60,27 @@ export default function OrderDetail({
   );
 
   return (
-    <div>
+    <div className="box max-w-md flex flex-col gap-3">
       {/* 결제 직후에만 주문 완료 메시지 출력 */}
       {completed && (
         <div>
-          <h3>주문이 완료되었습니다.</h3>
+          <h3 className="text-lg font-bold">주문이 완료되었습니다.</h3>
         </div>
       )}
 
-      <h2>주문 상세내역</h2>
-      <h3>주문번호 : {id}</h3>
+      <h2 className="text-xl font-bold">주문 상세내역</h2>
+      <h3 className="text-sm">주문번호 : {id}</h3>
 
       {/* 주문 메뉴별 출력 */}
       {orderedMenus.map((menu) => (
-        <div key={menu.id}>
-          <p>{menu.name}</p>
-          <p>
+        <div key={menu.id} className="border-b border-line pb-3">
+          <p className="font-semibold">{menu.name}</p>
+          <p className="text-sm">
             {menu.optionNames.length > 0
               ? menu.optionNames.join(", ")
               : "옵션 없음"}
           </p>
-          <p>수량 {menu.quantity}개</p>
+          <p className="text-sm">수량 {menu.quantity}개</p>
           {/* 한 개 가격 x 수량 */}
           <p>{(menu.unitPrice * menu.quantity).toLocaleString("ko-KR")}원</p>
         </div>
@@ -89,7 +89,9 @@ export default function OrderDetail({
       <p>총 수량 {totalQuantity}개</p>
 
       {/* 전체 결제금액은 반복문 밖에서 한 번만 출력 */}
-      <p>총 결제금액 {orderRows[0].total_price.toLocaleString("ko-KR")}원</p>
+      <p className="text-xl font-bold">
+        총 결제금액 {orderRows[0].total_price.toLocaleString("ko-KR")}원
+      </p>
     </div>
   );
 }

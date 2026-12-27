@@ -49,7 +49,7 @@ export default function OrderForm({ menus }: OrderFormProps) {
   const total = calcCartTotal(cart, menus);
 
   return (
-    <article>
+    <article className="box max-w-md flex flex-col gap-3">
       {cart.map((item) => {
         // 담은 id로 메뉴 정보를 찾는다.
         const menu = menus.find((m) => m.id === item.menuId);
@@ -61,14 +61,14 @@ export default function OrderForm({ menus }: OrderFormProps) {
         const unit = calcUnit(menu, item.optionNames);
 
         return (
-          <div key={item.key}>
-            <p>{menu.name}</p>
-            <p>
+          <div key={item.key} className="border-b border-line pb-3">
+            <p className="font-semibold">{menu.name}</p>
+            <p className="text-sm">
               {item.optionNames.length > 0
                 ? item.optionNames.join(", ")
                 : "옵션 없음"}
             </p>
-            <p>수량 {item.quantity}개</p>
+            <p className="text-sm">수량 {item.quantity}개</p>
             {/* 한 개 가격 x 수량 */}
             <p>{(unit.price * item.quantity).toLocaleString("ko-KR")}원</p>
           </div>
@@ -76,16 +76,18 @@ export default function OrderForm({ menus }: OrderFormProps) {
       })}
 
       <p>총 수량 {cartCount}개</p>
-      <p>총 결제금액 {total.price.toLocaleString("ko-KR")}원</p>
+      <p className="text-xl font-bold">
+        총 결제금액 {total.price.toLocaleString("ko-KR")}원
+      </p>
 
       <form action={formAction}>
         {/* 장바구니 데이터 전달용 hidden */}
         <input type="hidden" name="cartItems" value={JSON.stringify(cart)} />
-        <button type="submit" disabled={pending}>
+        <button type="submit" className="btn-main w-full" disabled={pending}>
           {pending ? "결제 처리 중..." : "결제하기"}
         </button>
         {/* 주문 실패 문구가 있을 때만 출력 */}
-        {state && <p>{state}</p>}
+        {state && <p className="text-bacon text-sm mt-2">{state}</p>}
       </form>
     </article>
   );

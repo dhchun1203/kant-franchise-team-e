@@ -23,8 +23,10 @@ export default async function AdminMenuPage({
   return (
     <div>
       {/* 관리자 페이지로 돌아가는 링크. &larr;는 왼쪽 화살표 */}
-      <Link href="/admin">&larr; 관리자</Link>
-      <h1>메뉴 수정</h1>
+      <Link href="/admin" className="nav-link -ml-3">
+        &larr; 관리자
+      </Link>
+      <h1 className="page-title mt-1">메뉴 수정</h1>
       {/* 주소를 직접 쳐서 들어와도 관리자에게만 폼이 보인다. */}
       <AdminOnly>
         <MenuEditor menu={menu} />

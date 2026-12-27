@@ -12,8 +12,10 @@ export default async function AdminUserPage({
   return (
     <div>
       {/* 회원 목록으로 돌아가는 링크 */}
-      <Link href="/admin/users">&larr; 회원 관리</Link>
-      <h1>회원 상세</h1>
+      <Link href="/admin/users" className="nav-link -ml-3">
+        &larr; 회원 관리
+      </Link>
+      <h1 className="page-title mt-1">회원 상세</h1>
       <AdminOnly>
         {/* 주소 값은 글자라서 숫자로 바꿔 넘긴다. */}
         <UserDetail id={Number(id)} />
@@ -34,21 +36,21 @@ async function UserDetail({ id }: UserDetailProps) {
   if (!user) notFound();
   return (
     // dl은 이름(dt)과 값(dd)을 짝지어 보여 주는 태그
-    <dl>
-      <dt>번호</dt>
+    <dl className="box max-w-md grid grid-cols-[5rem_1fr] gap-y-2">
+      <dt className="text-sm">번호</dt>
       <dd>{user.user_id}</dd>
-      <dt>이름</dt>
+      <dt className="text-sm">이름</dt>
       <dd>{user.user_name}</dd>
-      <dt>이메일</dt>
+      <dt className="text-sm">이메일</dt>
       <dd>{user.email}</dd>
-      <dt>구분</dt>
+      <dt className="text-sm">구분</dt>
       <dd>{user.role === "admin" ? "관리자" : "일반 회원"}</dd>
       {/* 연락처와 주소는 비어 있을 수 있다. ?? 는 null일 때 오른쪽 값을 쓴다. */}
-      <dt>연락처</dt>
+      <dt className="text-sm">연락처</dt>
       <dd>{user.phone ?? "없음"}</dd>
-      <dt>주소</dt>
+      <dt className="text-sm">주소</dt>
       <dd>{user.address ?? "없음"}</dd>
-      <dt>가입일</dt>
+      <dt className="text-sm">가입일</dt>
       {/* 서버가 다른 나라에 있어도 한국 날짜로 보이게 timeZone을 정한다. */}
       <dd>
         {user.created_at.toLocaleDateString("ko-KR", {

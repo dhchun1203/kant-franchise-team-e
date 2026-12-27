@@ -22,16 +22,16 @@ export default function DeleteMenuButton({ id, name }: deleteMenuButtonProps) {
     }
   }
   return (
-    <div>
+    <div className="mt-4">
       <form action={formAction} onSubmit={handleSubmit}>
         {/* 어떤 메뉴를 지우는지 id를 같이 보낸다. */}
         <input type="hidden" name="id" value={id} />
-        <button type="submit" disabled={isPending}>
+        <button type="submit" className="btn text-bacon" disabled={isPending}>
           {isPending ? "삭제하는 중..." : "메뉴 삭제"}
         </button>
       </form>
       {/* 안내 문구가 있을 때만 보인다. */}
-      {message && <p>{message}</p>}
+      {message && <p className="mt-3 font-semibold text-brand">{message}</p>}
     </div>
   );
 }

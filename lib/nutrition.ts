@@ -139,3 +139,24 @@ export function getBadges(menu: Total, rules: BadgeRules): string[] {
 
   return badges;
 }
+
+// 탄수화물, 단백질, 지방이 열량에서 차지하는 비율(%)
+// 1g당 열량: 탄수화물 4kcal, 단백질 4kcal, 지방 9kcal
+export function macroRatio(amount: Total) {
+  // 그램을 열량으로 바꾼다
+  const carbs = amount.carbs_g * 4;
+  const protein = amount.protein_g * 4;
+  const fat = amount.fat_g * 9;
+  // 세 열량의 합
+  const sum = carbs + protein + fat;
+  // 0으로 나누지 않게 먼저 돌려준다
+  if (sum === 0) {
+    return { carbs: 0, protein: 0, fat: 0 };
+  }
+  return {
+    // 전체에서 차지하는 비율을 반올림한 %
+    carbs: Math.round((carbs / sum) * 100),
+    protein: Math.round((protein / sum) * 100),
+    fat: Math.round((fat / sum) * 100),
+  };
+}

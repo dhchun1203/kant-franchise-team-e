@@ -1,6 +1,7 @@
 import { pool } from "./db";
-import type { CartItem, MyOrder, OrderDetailRow } from "./types";
-import { getMenuById } from "./menus";
+import type { CartItem, MyOrder, OrderDetailRow, Total } from "./types";
+import { getMenuById, getMenus } from "./menus";
+import { calcCartTotal } from "./nutrition";
 
 // 주문 정보 DB 저장 함수 createOrder
 
@@ -201,4 +202,24 @@ export async function getMyOrders(userId: number): Promise<MyOrder[]> {
     ...row,
     lines: lineResult.rows.filter((line) => line.orderId === row.orderId),
   }));
+}
+
+// 오늘 주문한 양 합계 함수 getTodayTotal
+
+export async function getTodayTotal(userId: number): Promise<Total> {
+  // 오늘(한국 날짜) 주문한 메뉴를 장바구니 한 줄(CartItem)과 같은 모양으로 읽는다
+  const result = await pool.query<CartItem>(
+    `SELECT oi.order_item_id::text AS key, oi.order_menu_id AS "menuId", oi.order_qty AS quantity,
+       ARRAY(
+         SELECT op.order_option_name FROM order_item_options AS op
+         WHERE op.order_item_id = oi.order_item_id ORDER BY op.order_item_option_id
+       ) AS "optionNames"
+     FROM order_items AS oi
+     JOIN orders AS o ON o.order_id = oi.order_id
+     WHERE o.user_id = $1
+       AND (o.create_at AT TIME ZONE 'Asia/Seoul')::date = (now() AT TIME ZONE 'Asia/Seoul')::date`,
+    [userId],
+  );
+  // 모양이 같으니 장바구니 합계 함수를 그대로 쓴다
+  return calcCartTotal(result.rows, await getMenus());
 }

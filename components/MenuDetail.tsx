@@ -4,6 +4,7 @@
 // 메뉴 상세: 옵션을 고를 때마다 가격, 영양, 배지를 다시 계산한다.
 import { useState } from "react";
 import Badges from "@/components/Badges";
+import MacroCup from "@/components/MacroCup";
 import NutritionTable from "@/components/NutritionTable";
 import { calcUnit, getBadges, multiplyTotal } from "@/lib/nutrition";
 import type { BadgeRules, Menu } from "@/lib/types";
@@ -25,12 +26,11 @@ export default function MenuDetail({ menu, rules }: MenuDetailProps) {
   const [quantity, setQuantity] = useState(1);
   const [message, setMessage] = useState("");
 
-  // 상태 하나(optionNames)에서 여러 값을 계산해 낸다.
+  // 상태 하나(optionNames)에서 여러 값을 계산해 낸다. (파생값)
   const unit = calcUnit(menu, optionNames);
 
   // 한 개 값 X 수량
   const total = multiplyTotal(unit, quantity);
-
   // 옵션을 더한 값으로 배지를 다시 정한다
   const badges = getBadges(unit, rules);
 
@@ -52,33 +52,47 @@ export default function MenuDetail({ menu, rules }: MenuDetailProps) {
   }
 
   return (
-    <div>
+    // 태블릿부터 사진과 내용을 두 칸으로 나눈다
+    <div className="grid gap-8 md:grid-cols-2 md:gap-10">
       <div>
-        <img src={menu.image_url} alt={menu.name} width={500} height={500} />
+        <img
+          src={menu.image_url}
+          alt={menu.name}
+          width={500}
+          height={500}
+          className="aspect-square w-full rounded-3xl border border-line bg-white object-contain p-6 md:sticky md:top-6"
+        />
       </div>
 
-      <div>
+      <div className="flex flex-col gap-8">
         <div>
-          <p>
+          <p className="text-sm">
             {menu.brand} / {menu.category}
           </p>
           {/* 메뉴 이름 */}
-          <h1>{menu.name}</h1>
-          {/* 품절일 때만 보인다. */}
-          {menu.sold_out && <p>품절된 메뉴입니다.</p>}
-          <p>{menu.price.toLocaleString("ko-KR")}원</p>
+          <h1 className="mt-1 text-4xl">{menu.name}</h1>
+          {/* 품절일 때만 보인다 */}
+          {menu.sold_out && (
+            <p className="mt-2 font-semibold text-bacon">품절된 메뉴입니다.</p>
+          )}
+          <p className="mt-2 text-lg">{menu.price.toLocaleString("ko-KR")}원</p>
         </div>
 
         {/* 옵션 체크박스 */}
         <div>
-          <h2>옵션</h2>
+          <h2 className="mb-3 text-2xl">옵션</h2>
           {/* 옵션이 없는 메뉴면 안내를 보여 준다 */}
           {menu.options.length === 0 && <p>고를 옵션이 없어요.</p>}
           {/* 옵션마다 체크박스 하나 */}
           {menu.options.map((option) => (
-            <label key={option.name}>
+            <label
+              key={option.name}
+              // 체크한 옵션은 옅은 초록으로 칠한다
+              className="mb-2 flex min-h-12 items-center gap-3 rounded-xl border border-line px-4 hover:bg-mist has-checked:border-brand has-checked:bg-mist has-checked:font-semibold"
+            >
               <input
                 type="checkbox"
+                className="h-5 w-5 accent-brand"
                 // 이 옵션이 고른 목록에 있으면 true => 체크됨. 없으면 false => 체크 해제
                 checked={optionNames.includes(option.name)}
                 onChange={() => toggleOption(option.name)}
@@ -91,39 +105,60 @@ export default function MenuDetail({ menu, rules }: MenuDetailProps) {
 
         {/* 고른 결과: 배지 + 영양표 */}
         <div>
-          <div>
-            <h2>내가 고른 한 잔(한 개)</h2>
+          <div className="mb-6 flex flex-col items-center gap-2 text-center">
+            <h2 className="text-2xl">내가 고른 한 잔(한 개)</h2>
             {/* 고른 옵션까지 더한 가격 */}
-            <p>{unit.price.toLocaleString("ko-KR")}원</p>
+            <p className="text-lg font-semibold">
+              {unit.price.toLocaleString("ko-KR")}원
+            </p>
             {/* 고른 값에 맞는 배지 */}
             <Badges badges={badges} />
+          </div>
+          {/* 고른 옵션에 따라 움직이는 탄단지 컵 */}
+          <div className="mb-6">
+            <MacroCup total={unit} />
           </div>
           {/* 기본 값과 고른 값을 비교하는 표 */}
           <NutritionTable base={menu} selected={unit} />
         </div>
         {/* 수량과 담기 */}
-        <div>
+        <div className="flex items-center gap-3">
           {/* 수량이 1이면 더 줄일 수 없다 */}
           <button
+            className="btn"
+            aria-label="수량 줄이기"
             onClick={() => setQuantity(quantity - 1)}
             disabled={quantity <= 1}
           >
             -
           </button>
-          <span>{quantity}</span>
-          {/* 수량 1 늘리기 */}
-          <button onClick={() => setQuantity(quantity + 1)}>+</button>
+          <span className="min-w-6 text-center text-lg font-semibold">
+            {quantity}
+          </span>
+          <button
+            className="btn"
+            aria-label="수량 늘리기"
+            onClick={() => setQuantity(quantity + 1)}
+          >
+            +
+          </button>
           {/* 버튼에 총 가격을 같이 보여 준다 */}
-          {/* 품절이면 버튼을 막아 담을 수 없게 한다. */}
-          <button onClick={handleAdd} disabled={menu.sold_out}>
+          {/* 품절이면 버튼을 막아 담을 수 없게 한다 */}
+          <button
+            onClick={handleAdd}
+            disabled={menu.sold_out}
+            className="btn-main flex-1"
+          >
             {total.price.toLocaleString("ko-KR")}원 담기
           </button>
         </div>
-
         {/* 담은 뒤에만 안내와 장바구니 링크를 보여 준다 */}
         {message && (
-          <p>
-            {message} <Link href="/cart">장바구니 보기</Link>
+          <p className="font-semibold">
+            {message}{" "}
+            <Link href="/cart" className="text-brand underline">
+              장바구니 보기
+            </Link>
           </p>
         )}
       </div>

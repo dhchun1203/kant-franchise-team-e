@@ -16,14 +16,15 @@ export default function BadgeRulseForm({ rules }: BadgeRulesFormProps) {
   const [message, formAction, isPending] = useActionState(updateBadgeRulse, "");
 
   return (
-    <section>
-      <h2>배지 기준</h2>
-      <form action={formAction}>
+    <section className="box">
+      <h2 className="mb-4 text-2xl">배지 기준</h2>
+      <form action={formAction} className="grid sm:grid-cols-3 gap-3">
         {/* name은 DB 칸 이름과 같게 둔다. updateBadgeRules가 이 이름으로 값을 꺼낸다. */}
         <div>
-          <label>
+          <label className="field">
             저당: 당류(g) 이하{" "}
             <input
+              className="input"
               type="number"
               name="low_sugar_max"
               min="0"
@@ -34,9 +35,10 @@ export default function BadgeRulseForm({ rules }: BadgeRulesFormProps) {
           </label>
         </div>
         <div>
-          <label>
+          <label className="field">
             고단백: 단백질(g) 이상{" "}
             <input
+              className="input"
               type="number"
               name="high_protein_min"
               min="0"
@@ -47,9 +49,10 @@ export default function BadgeRulseForm({ rules }: BadgeRulesFormProps) {
           </label>
         </div>
         <div>
-          <label>
-            저칼로리: 열량(kcal) 이하{""}
+          <label className="field">
+            저칼로리: 열량(kcal) 이하{" "}
             <input
+              className="input"
               type="number"
               name="low_calorie_max"
               min="0"
@@ -60,12 +63,16 @@ export default function BadgeRulseForm({ rules }: BadgeRulesFormProps) {
           </label>
         </div>
         {/* 저장하는 중에는 버튼을 막아 두 번 눌리지 않게 한다. */}
-        <button type="submit" disabled={isPending}>
+        <button
+          type="submit"
+          className="btn-main justify-self-start"
+          disabled={isPending}
+        >
           {isPending ? "저장하는 중..." : "저장"}
         </button>
       </form>
       {/* 안내 문구가 있을 때만 보인다. */}
-      {message && <p>{message}</p>}
+      {message && <p className="mt-3 font-semibold text-brand">{message}</p>}
     </section>
   );
 }

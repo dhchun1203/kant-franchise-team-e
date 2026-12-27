@@ -12,8 +12,10 @@ export default async function AdminUsersPage({
   return (
     <div>
       {/* 관리자 페이지로 돌아가는 링크 */}
-      <Link href="/admin">&larr; 관리자</Link>
-      <h1>회원 관리</h1>
+      <Link href="/admin" className="nav-link -ml-3">
+        &larr; 관리자
+      </Link>
+      <h1 className="page-title mt-1">회원 관리</h1>
       <AdminOnly>
         <UserList keyword={String(q ?? "").trim()} />
       </AdminOnly>
@@ -35,45 +37,58 @@ async function UserList({ keyword }: UserListProps) {
       .includes(keyword.toUpperCase()),
   );
   return (
-    <section>
+    <section className="box">
       {/* 검색 폼. 제출하면 /admin/users?q=검색어 로 이동한다. */}
-      <form action="/admin/users">
+      <form action="/admin/users" className="flex gap-2 max-w-md">
         <input
+          className="input"
           name="q"
           defaultValue={keyword}
           placeholder="이름이나 이메일"
           aria-label="회원 검색"
-        />{" "}
-        <button type="submit">검색</button>
+        />
+        <button type="submit" className="btn shrink-0">
+          검색
+        </button>
       </form>
-      <p>총 {found.length}명</p>
+      <p className="text-sm my-3">총 {found.length}명</p>
       {/* 검색에 맞는 회원이 없을 때 */}
       {found.length === 0 && <p>검색 결과가 없습니다.</p>}
-      <table>
-        <thead>
-          <tr>
-            <th>번호</th>
-            <th>이름</th>
-            <th>이메일</th>
-            <th>구분</th>
-            <th>상세</th>
-          </tr>
-        </thead>
-        <tbody>
-          {/* user에는 password도 들어 있다. 화면에는 절대 쓰지 않는다. */}
-          {found.map((user) => (
-            <tr key={user.user_id}>
-              <td>{user.user_id}</td>
-              <td>{user.user_name}</td>
-              <td>{user.email}</td>
-              <td>{user.role === "admin" ? "관리자" : "일반 회원"}</td>
-              <td>
-                <Link href={"/admin/users/" + user.user_id}>보기</Link>
-              </td>
+      {/* 표가 화면보다 넓으면 옆으로 밀어 볼 수 있게 */}
+      <div className="overflow-x-auto">
+        <table className="w-full text-sm whitespace-nowrap">
+          <thead>
+            <tr className="border-b border-line text-left">
+              <th className="py-3 pr-4">번호</th>
+              <th className="py-3 pr-4">이름</th>
+              <th className="py-3 pr-4">이메일</th>
+              <th className="py-3 pr-4">구분</th>
+              <th className="py-3 pr-4">상세</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {/* user에는 password도 들어 있다. 화면에는 절대 쓰지 않는다. */}
+            {found.map((user) => (
+              <tr className="border-b border-line" key={user.user_id}>
+                <td className="py-3 pr-4">{user.user_id}</td>
+                <td className="py-3 pr-4">{user.user_name}</td>
+                <td className="py-3 pr-4">{user.email}</td>
+                <td className="py-3 pr-4">
+                  {user.role === "admin" ? "관리자" : "일반 회원"}
+                </td>
+                <td className="py-3 pr-4">
+                  <Link
+                    className="text-brand underline"
+                    href={"/admin/users/" + user.user_id}
+                  >
+                    보기
+                  </Link>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </section>
   );
 }

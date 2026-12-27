@@ -5,14 +5,17 @@ import Link from "next/link";
 
 export default function NewUserPage() {
   return (
-    <article>
-      <h1>회원가입</h1>
+    <article className="mx-auto max-w-md py-6">
+      <h1 className="page-title">회원가입</h1>
       <div>
+        {/* user를 넘기지 않으면 가입 폼이 된다 */}
         <UserForm action={createUser} />
       </div>
-      <div>
+      <div className="mt-4 flex items-center gap-1">
         <p>이미 회원이면</p>
-        <Link href="/users/login">로그인</Link>
+        <Link href="/users/login" className="nav-link">
+          로그인
+        </Link>
       </div>
     </article>
   );
