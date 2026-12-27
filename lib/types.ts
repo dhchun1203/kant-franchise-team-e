@@ -81,6 +81,8 @@ export type OrderSummary = {
   order_id: number;
   user_id: number;
   order_summary: string;
+  total_price: number;
+  create_at: Date;
 };
 
 // Order 타입
