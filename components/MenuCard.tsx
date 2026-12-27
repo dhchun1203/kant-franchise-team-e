@@ -36,6 +36,8 @@ export default function MenuCard({ menu, rules }: MenuCardProps) {
         kcal
       </p>
       <Badges badges={badges} />
+      {/* 품절일 때만 보인다. */}
+      {menu.sold_out && <p>품절</p>}
     </Link>
   );
 }

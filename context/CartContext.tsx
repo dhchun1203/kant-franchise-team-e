@@ -20,6 +20,9 @@ type CartValue = {
   cartCount: number;
   // 담기, 수량 바꾸기, 삭제, 비우기 함수
   addToCart: (menuId: string, optionNames: string[], quantity: number) => void;
+  changeQuantity: (key: string, quantity: number) => void;
+  removeFromCart: (key: string) => void;
+  clearCart: () => void;
 };
 
 // 처음값을 null로 두고, useCart()에서 Provider 밖에서 쓰면 바로 알려준다.
@@ -75,12 +78,38 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     });
   }
 
+  // 수량을 바꾼다.
+  function changeQuantity(key: string, quantity: number) {
+    // 1 보다 작아지면 그 줄을 지운다.
+    if (quantity < 1) {
+      removeFromCart(key);
+      return;
+    }
+    // key가 같은 줄의 수량만 바꾼다.
+    setCart((prev) =>
+      prev.map((item) => (item.key === key ? { ...item, quantity } : item)),
+    );
+  }
+
+  // key가 같은 줄만 빼고 남긴다.
+  function removeFromCart(key: string) {
+    setCart((prev) => prev.filter((item) => item.key !== key));
+  }
+
+  // 장바구니를 모두 비운다. (주문이 끝났을 때)
+  function clearCart() {
+    setCart([]);
+  }
+
   // 안쪽 컴포넌트에 내려보낼 값과 함수
   const value: CartValue = {
     ready,
     cart,
     cartCount,
     addToCart,
+    changeQuantity,
+    removeFromCart,
+    clearCart,
   };
 
   // children 안의 모든 컴포넌트가 value를 쓸 수 있다.

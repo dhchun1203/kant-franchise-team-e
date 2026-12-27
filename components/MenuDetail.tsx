@@ -64,6 +64,8 @@ export default function MenuDetail({ menu, rules }: MenuDetailProps) {
           </p>
           {/* 메뉴 이름 */}
           <h1>{menu.name}</h1>
+          {/* 품절일 때만 보인다. */}
+          {menu.sold_out && <p>품절된 메뉴입니다.</p>}
           <p>{menu.price.toLocaleString("ko-KR")}원</p>
         </div>
 
@@ -112,7 +114,8 @@ export default function MenuDetail({ menu, rules }: MenuDetailProps) {
           {/* 수량 1 늘리기 */}
           <button onClick={() => setQuantity(quantity + 1)}>+</button>
           {/* 버튼에 총 가격을 같이 보여 준다 */}
-          <button onClick={handleAdd}>
+          {/* 품절이면 버튼을 막아 담을 수 없게 한다. */}
+          <button onClick={handleAdd} disabled={menu.sold_out}>
             {total.price.toLocaleString("ko-KR")}원 담기
           </button>
         </div>
