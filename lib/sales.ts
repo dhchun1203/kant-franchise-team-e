@@ -1,7 +1,7 @@
 import { pool } from "@/lib/db";
 import type { CategorySales, OrderSummary, SalesSummary } from "@/lib/types";
 
-// 전체 주문내역 조회 함수 getOrders
+// 전체 주문내역 조회 함수 getAllOrders
 export async function getAllOrders(): Promise<OrderSummary[]> {
   const GET_ALL_ORDERS_SQL = `SELECT o.order_id, o.user_id,
     STRING_AGG(CONCAT(oi.order_menu_name, ' ',oi.order_qty, '개'), ',') AS order_summary,
@@ -35,10 +35,10 @@ export async function getSalesByPeriod(
   return result.rows;
 }
 
-// 카테고리별 누적 판매량 조회 함수 getSalesByCategory
+// 카테고리별 누적 매출액 조회 함수 getSalesByCategory
 export async function getSalesByCategory(): Promise<CategorySales[]> {
   const GET_SALES_BY_CATEGORY_SQL = `
-  SELECT m.category, COUNT(oi.order_item_id)::integer AS category_count,
+  SELECT m.category,
   SUM((oi.order_price+COALESCE(op.option_total, 0))*oi.order_qty)::integer AS category_amount
   FROM order_items AS oi
   LEFT JOIN (SELECT order_item_id, SUM(order_option_price * order_option_qty) AS option_total

@@ -81,6 +81,8 @@ export type OrderSummary = {
   order_id: number;
   user_id: number;
   order_summary: string;
+};
+
 // Order 타입
 export type Order = {
   order_id: number;
@@ -96,11 +98,12 @@ export type SalesSummary = {
   sales_date: Date;
 };
 
-// 카테고리별 판매량 조회 CategorySales
+// 카테고리별 누적 매출액 조회 CategorySales
 export type CategorySales = {
   category: string;
-  category_count: number;
   category_amount: number;
+};
+
 // OrderItem 타입
 export type OrderItem = {
   order_item_id: number;
