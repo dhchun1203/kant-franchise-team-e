@@ -176,7 +176,7 @@ export async function getOrderById(orderId: string, userId: number) {
 export async function getMyOrders(userId: number): Promise<MyOrder[]> {
   // 이 회원의 주문을 최근 순서로 읽는다.
   const orderResult = await pool.query(
-    `SELECT order_id AS "orderId", total_price AS "totalPrice", create_at AS "createAt"
+    `SELECT order_id AS "orderId", total_price AS "totalPrice", create_at AS "createdAt"
      FROM orders WHERE user_id = $1 ORDER BY create_at DESC`,
     [userId],
   );
