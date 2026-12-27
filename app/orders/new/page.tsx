@@ -12,7 +12,7 @@ export default async function NewOrderPage() {
 
   return (
     <div>
-      <h1>주문서</h1>
+      <h1 className="page-title">주문서</h1>
       <OrderForm menus={menus} />
     </div>
   );

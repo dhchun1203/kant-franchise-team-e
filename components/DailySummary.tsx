@@ -9,14 +9,23 @@ export default async function DailySummary() {
   // 하루치만 조회하므로 await로 받은 후(먼저 ()처리) [0]으로 첫 행만 꺼냄
   const dailySalesResult = (await getSalesByPeriod(today, today))[0];
   return (
-    <article>
-      <h2>일일 매출 요약</h2>
-      <div>{today}</div>
+    <article className="box">
+      <h2 className="mb-4 text-2xl">일일 매출 요약</h2>
+      <div className="text-sm mb-3">{today}</div>
       {/* 주문건수와 매출액이 없으면 0건, 0원으로 나오도록 옵셔널 체이닝, 널병합 연산자 사용*/}
-      <div>일일 주문건수 {dailySalesResult?.sales_count ?? 0}건</div>
-      <div>
-        일일 매출액{" "}
-        {(dailySalesResult?.sales_amount ?? 0).toLocaleString("ko-KR")}원
+      <div className="flex gap-8">
+        <div>
+          <p className="text-sm">일일 주문건수</p>
+          <p className="font-display text-3xl text-brand">
+            {dailySalesResult?.sales_count ?? 0}건
+          </p>
+        </div>
+        <div>
+          <p className="text-sm">일일 매출액</p>
+          <p className="font-display text-3xl text-brand">
+            {(dailySalesResult?.sales_amount ?? 0).toLocaleString("ko-KR")}원
+          </p>
+        </div>
       </div>
     </article>
   );

@@ -20,19 +20,20 @@ export default function Pagination({
   const numbers = Array.from({ length: totalPages }, (_, index) => index + 1);
 
   return (
-    <nav aria-label="페이지">
+    <nav aria-label="페이지" className="flex flex-wrap gap-1">
       {numbers.map((number) => (
-        <span key={number}>
+        <span key={number} className="py-2">
           {/* 지금 페이지는 굵은 글자로, 나머지는 링크로 보여 준다. */}
           {number === page ? (
-            <strong>{number}</strong>
+            <strong className="btn-main">{number}</strong>
           ) : (
             <Link
+              className="btn"
               href={`/admin?q=${encodeURIComponent(keyword)}&page=${number}`}
             >
               {number}
             </Link>
-          )}{" "}
+          )}
         </span>
       ))}
     </nav>

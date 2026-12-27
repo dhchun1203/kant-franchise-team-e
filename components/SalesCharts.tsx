@@ -1,3 +1,4 @@
+// 차트에 쓸 데이터를 DB에서 읽어 ChartView에 넘겨준다
 import { getSalesByPeriod, getSalesByCategory } from "@/lib/sales";
 import { ChartView } from "@/components/ChartView";
 
@@ -18,7 +19,7 @@ export default async function SalesCharts() {
   // YYYY-MM-DD 형식으로 문자열 변환
   const startDate = start.toISOString().slice(0, 10);
 
-  // 기간별 주문 건수 및 매출액 조회, 카테고리별 판매 수량 조회
+  // 기간별 주문 건수 및 매출액 조회, 카테고리별 매출액 조회
   const [periodSales, categorySales] = await Promise.all([
     getSalesByPeriod(startDate, endDate),
     getSalesByCategory(),

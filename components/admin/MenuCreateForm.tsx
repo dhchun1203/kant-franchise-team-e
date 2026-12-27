@@ -21,12 +21,12 @@ export default function MenuCreateForm({
   const [message, formAction, isPending] = useActionState(createMenu, "");
 
   return (
-    <div>
-      <form action={formAction}>
+    <div className="box max-w-lg">
+      <form action={formAction} className="flex flex-col gap-3">
         <div>
-          <label>
+          <label className="field">
             브랜드 {/* list에 datalist의 id를 적으면 추천 목록이 뜬다. */}
-            <input name="brand" list="brand-list" required />
+            <input className="input" name="brand" list="brand-list" required />
           </label>
           <datalist id="brand-list">
             {brands.map((brand) => (
@@ -36,8 +36,14 @@ export default function MenuCreateForm({
         </div>
 
         <div>
-          <label>
-            분류 <input name="category" list="category-list" required />
+          <label className="field">
+            분류{" "}
+            <input
+              className="input"
+              name="category"
+              list="category-list"
+              required
+            />
           </label>
           <datalist id="category-list">
             {categories.map((category) => (
@@ -47,15 +53,16 @@ export default function MenuCreateForm({
         </div>
 
         <div>
-          <label>
-            이름 <input name="name" required />
+          <label className="field">
+            이름 <input className="input" name="name" required />
           </label>
         </div>
 
         <div>
-          <label>
+          <label className="field">
             이미지 주소 {/* type="url": 주소 모양이 아니면 제출을 막는다. */}
             <input
+              className="input"
               type="url"
               name="image_url"
               placeholder="https://"
@@ -65,17 +72,25 @@ export default function MenuCreateForm({
         </div>
 
         <div>
-          <label>
-            가격(원) <input type="number" name="price" min="0" required />
+          <label className="field">
+            가격(원){" "}
+            <input
+              className="input"
+              type="number"
+              name="price"
+              min="0"
+              required
+            />
           </label>
         </div>
 
         {/* 영양 7칸. 수정 폼과 같은 방식이고, 처음 값은 0으로 둔다. */}
         {NUTRIENTS.map((nutrient) => (
           <div key={nutrient.key}>
-            <label>
+            <label className="field">
               {nutrient.label}({nutrient.unit}){" "}
               <input
+                className="input"
                 type="number"
                 name={nutrient.key}
                 min="0"
@@ -88,13 +103,13 @@ export default function MenuCreateForm({
         ))}
 
         {/* 저장하는 중에는 버튼을 막아 두 번 등록되지 않게 한다. */}
-        <button type="submit" disabled={isPending}>
+        <button type="submit" className="btn-main" disabled={isPending}>
           {isPending ? "등록하는 중..." : "등록"}
         </button>
       </form>
 
       {/* 안내 문구가 있을 때만 보인다 */}
-      {message && <p>{message}</p>}
+      {message && <p className="mt-3 font-semibold text-brand">{message}</p>}
     </div>
   );
 }

@@ -1,8 +1,10 @@
 "use client";
+// 주문 내역 표. 회원번호로 거르고 10건씩 나눠 보여 준다
 
 import { OrderSummary } from "@/lib/types";
 import { useState } from "react";
 
+// 부모가 넘겨주는 props의 모양
 type OrderListTableProps = {
   allOrders: OrderSummary[];
 };
@@ -27,71 +29,89 @@ export default function OrderListTable({ allOrders }: OrderListTableProps) {
   const paginatedOrders = selectedOrders.slice(startIndex, endIndex);
   return (
     <div>
-      회원번호 검색
-      <input
-        value={selectedUserId === 0 ? "" : selectedUserId}
-        onChange={(e) => {
-          setSelectedUserId(Number(e.target.value));
-          setCurrentPage(1);
-        }}
-        type="number"
-      ></input>
-      <button
-        onClick={() => {
-          setSelectedUserId(0);
-          setCurrentPage(1);
-        }}
-      >
-        전체보기
-      </button>
-      <table>
-        <thead>
-          <tr>
-            <th>주문번호</th>
-            <th>회원번호</th>
-            <th>주문일시</th>
-            <th>주문내역</th>
-            <th>주문금액</th>
-          </tr>
-        </thead>
-        <tbody>
-          {paginatedOrders.map((order) => (
-            <tr key={order.order_id}>
-              <td>{order.order_id}</td>
-              <td>{order.user_id}</td>
-              <td>
-                {order.create_at.toLocaleString("ko-KR", {
-                  timeZone: "Asia/Seoul",
-                })}
-              </td>
-              <td>{order.order_summary}</td>
-              <td>{order.total_price.toLocaleString("ko-KR")}원</td>
+      <div className="flex gap-2 mb-3 max-w-md">
+        <input
+          className="input"
+          placeholder="회원번호 검색"
+          aria-label="회원번호 검색"
+          value={selectedUserId === 0 ? "" : selectedUserId}
+          onChange={(e) => {
+            setSelectedUserId(Number(e.target.value));
+            setCurrentPage(1);
+          }}
+          type="number"
+        ></input>
+        <button
+          className="btn shrink-0"
+          onClick={() => {
+            setSelectedUserId(0);
+            setCurrentPage(1);
+          }}
+        >
+          전체보기
+        </button>
+      </div>
+      {/* 표가 화면보다 넓으면 옆으로 밀어 볼 수 있게 */}
+      <div className="overflow-x-auto">
+        <table className="w-full text-sm whitespace-nowrap">
+          <thead>
+            <tr className="border-b border-line text-left">
+              <th className="py-3 pr-4">주문번호</th>
+              <th className="py-3 pr-4">회원번호</th>
+              <th className="py-3 pr-4">주문일시</th>
+              <th className="py-3 pr-4">주문내역</th>
+              <th className="py-3 pr-4">주문금액</th>
             </tr>
-          ))}
-          {selectedOrders.length === 0 && (
-            <tr>
-              <td colSpan={5}>해당하는 주문 건이 없습니다.</td>
-            </tr>
-          )}
-        </tbody>
-      </table>
-      <button
-        onClick={() => setCurrentPage(currentPage - 1)}
-        disabled={currentPage === 1}
-      >
-        이전
-      </button>
-      {selectedOrders.length !== 0 && (
-        <p>
-          {currentPage} / {totalPages}
-        </p>
-      )}
-      <button
-        onClick={() => setCurrentPage(currentPage + 1)}
-        disabled={currentPage === totalPages || selectedOrders.length === 0}
-      >
-        다음
-      </button>
+          </thead>
+          <tbody>
+            {/* 주문 하나가 표의 한 줄이 된다 */}
+            {paginatedOrders.map((order) => (
+              <tr key={order.order_id} className="border-b border-line">
+                <td className="py-3 pr-4">{order.order_id}</td>
+                <td className="py-3 pr-4">{order.user_id}</td>
+                <td className="py-3 pr-4">
+                  {order.create_at.toLocaleString("ko-KR", {
+                    timeZone: "Asia/Seoul",
+                  })}
+                </td>
+                <td className="py-3 pr-4">{order.order_summary}</td>
+                <td className="py-3 pr-4">
+                  {order.total_price.toLocaleString("ko-KR")}원
+                </td>
+              </tr>
+            ))}
+            {/* 검색에 맞는 주문이 없을 때 */}
+            {selectedOrders.length === 0 && (
+              <tr>
+                <td colSpan={5} className="py-2">
+                  해당하는 주문 건이 없습니다.
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+      <div className="flex items-center gap-3 mt-3">
+        <button
+          className="btn"
+          onClick={() => setCurrentPage(currentPage - 1)}
+          disabled={currentPage === 1}
+        >
+          이전
+        </button>
+        {selectedOrders.length !== 0 && (
+          <p>
+            {currentPage} / {totalPages}
+          </p>
+        )}
+        <button
+          className="btn"
+          onClick={() => setCurrentPage(currentPage + 1)}
+          disabled={currentPage === totalPages || selectedOrders.length === 0}
+        >
+          다음
+        </button>
+      </div>
     </div>
   );
 }

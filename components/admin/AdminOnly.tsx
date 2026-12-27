@@ -1,4 +1,4 @@
-// 관리자에게 왼쪽 내용을 보여 주는 컴포넌트, 관리자 페이지마다 이걸로 감싼다.
+// 관리자에게 안쪽 내용을 보여 주는 컴포넌트. 관리자 페이지마다 이걸로 감싼다.
 import Link from "next/link";
 import { isAdmin } from "@/lib/auth";
 
@@ -7,7 +7,7 @@ type AdminOnlyProps = {
   children: React.ReactNode;
 };
 
-// DB와 쿠키를 읽어야 해서 ."use client"를 쓰지 않는 Server Component로 둔다.
+// DB와 쿠키를 읽어야 해서 "use client"를 쓰지 않는 Server Component로 둔다.
 export default async function AdminOnly({ children }: AdminOnlyProps) {
   // 지금 로그인한 회원이 관리자인지
   const admin = await isAdmin();
@@ -16,7 +16,10 @@ export default async function AdminOnly({ children }: AdminOnlyProps) {
   if (!admin) {
     return (
       <p>
-        관리자만 볼 수 있습니다. <Link href="/users/login">로그인</Link>
+        관리자만 볼 수 있습니다.{" "}
+        <Link href="/users/login" className="text-brand underline">
+          로그인
+        </Link>
       </p>
     );
   }

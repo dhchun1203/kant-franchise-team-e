@@ -6,17 +6,21 @@ type SummaryCardsProps = {
 };
 export default function SummaryCards({ summary }: SummaryCardsProps) {
   return (
-    <section>
-      <h2>요약</h2>
+    <section className="box">
+      <h2 className="mb-4 text-2xl">요약</h2>
       {/* 카드 하나가 이름(dt)과 숫자(dd) 한 쌍이다. */}
-      <dl>
+      <dl className="flex gap-8">
         <div>
-          <dt>전체 회원 수</dt>
-          <dd>{summary.userCount.toLocaleString("ko-KR")}명</dd>
+          <dt className="text-sm">전체 회원 수</dt>
+          <dd className="font-display text-3xl text-brand">
+            {summary.userCount.toLocaleString("ko-KR")}명
+          </dd>
         </div>
         <div>
-          <dt>상품 수</dt>
-          <dd>{summary.menuCount.toLocaleString("ko-KR")}개</dd>
+          <dt className="text-sm">상품 수</dt>
+          <dd className="font-display text-3xl text-brand">
+            {summary.menuCount.toLocaleString("ko-KR")}개
+          </dd>
         </div>
       </dl>
     </section>
