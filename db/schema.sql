@@ -136,3 +136,20 @@ INSERT INTO order_item_options (order_item_id, order_option_name, order_option_p
 SELECT * FROM orders AS O
 INNER JOIN order_items AS oi ON o.order_id = oi.order_id
 LEFT JOIN order_item_options AS op ON oi.order_item_id = op.order_item_id;
+
+
+
+-- 26.12.28. 이지혜 추가
+-- 맥도날드 메뉴 사진 교체 sql
+UPDATE menus
+SET image_url = CASE
+WHEN id = 'mcdonalds:big-mac' THEN 'https://s7d1.scene7.com/is/image/mcdonalds/DC_202302_0005-999_BigMac_1564x1564-1%3Anutrition-calculator-tile?fmt=png-alpha&extendN=0.08,0.08,0.08,0.08&utm_source=chatgpt.com'
+WHEN id = 'mcdonalds:mcnuggets-4' THEN 'https://img0.didiglobal.com/static/soda_public/img_4ef918ee9598de855a9f118aeec6df6b.png'
+WHEN id = 'mcdonalds:mcspicy-shanghai' THEN 'https://wsrv.nl/?url=www.mcdonalds.co.kr%2Fimages%2Fstory%2Fhistory-2003-1.jpg&w=600&h=600&fit=cover&utm_source=chatgpt.com'
+-- 상하이버거 백업 링크 : 'https://www.mcdonalds.co.kr/images/story/history-2003-1.jpg'
+END 
+WHERE id IN (
+  'mcdonalds:big-mac',
+  'mcdonalds:mcnuggets-4',
+  'mcdonalds:mcspicy-shanghai'
+);
