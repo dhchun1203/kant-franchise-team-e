@@ -5,7 +5,7 @@ import { useCart } from "@/context/CartContext";
 import { calcCartTotal, calcUnit } from "@/lib/nutrition";
 import type { Menu } from "@/lib/types";
 import { useRouter } from "next/navigation";
-import { useActionState } from "react";
+import { useState, useActionState } from "react";
 
 // 부모 페이지로부터 전달받을 props의 타입
 type OrderFormProps = {
@@ -15,6 +15,8 @@ type OrderFormProps = {
 export default function OrderForm({ menus }: OrderFormProps) {
   const router = useRouter();
   const { ready, cart, cartCount, clearCart } = useCart();
+  // 주문이 끝났는지. 장바구니를 비우는 순간 같이 바꾼다.
+  const [isOrdered, setIsOrdered] = useState(false);
 
   // 결제하기를 누르면 실행된다.
   async function submitOrder(prev: number | string, formData: FormData) {
@@ -23,6 +25,7 @@ export default function OrderForm({ menus }: OrderFormProps) {
     // 숫자(주문번호)가 오면 성공 -> 장바구니를 비우고 주문 상세로 이동
     if (typeof result === "number") {
       clearCart();
+      setIsOrdered(true);
       // push가 아니라 replace: 뒤로 가기를 눌러도 끝난 주문서로 돌아오지 않는다.
       router.replace(`/orders/${result}?completed=true`);
     }
@@ -32,7 +35,7 @@ export default function OrderForm({ menus }: OrderFormProps) {
   const [state, formAction, pending] = useActionState(submitOrder, "");
 
   // 주문 성공 후 이동하는 동안 보여 준다. (장바구니를 비워서 아래 빈 화면이 잠깐 나오는 것을 막는다)
-  if (typeof state === "number") {
+  if (isOrdered) {
     return <p>주문 상세로 이동 중...</p>;
   }
 

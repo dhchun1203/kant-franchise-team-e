@@ -121,6 +121,18 @@ export default function MenuDetail({ menu, rules }: MenuDetailProps) {
           {/* 기본 값과 고른 값을 비교하는 표 */}
           <NutritionTable base={menu} selected={unit} />
         </div>
+        {/* 담은 뒤에만 안내 박스와 장바구니 링크를 보여 준다 */}
+        {message && (
+          <div
+            role="status"
+            className="flex items-center justify-between gap-3 rounded-xl border border-brand bg-mist p-4 text-lg font-semibold"
+          >
+            <p>{message}</p>
+            <Link href="/cart" className="text-brand underline">
+              장바구니 보기
+            </Link>
+          </div>
+        )}
         {/* 수량과 담기 */}
         <div className="flex items-center gap-3">
           {/* 수량이 1이면 더 줄일 수 없다 */}
@@ -152,15 +164,6 @@ export default function MenuDetail({ menu, rules }: MenuDetailProps) {
             {total.price.toLocaleString("ko-KR")}원 담기
           </button>
         </div>
-        {/* 담은 뒤에만 안내와 장바구니 링크를 보여 준다 */}
-        {message && (
-          <p className="font-semibold">
-            {message}{" "}
-            <Link href="/cart" className="text-brand underline">
-              장바구니 보기
-            </Link>
-          </p>
-        )}
       </div>
     </div>
   );
