@@ -4,6 +4,8 @@ import { Noto_Sans_KR, Jua } from "next/font/google";
 import "@/app/globals.css";
 import { CartProvider } from "@/context/CartContext";
 import Header from "@/components/Header";
+import Footer from "@/components/Footer";
+import TopButton from "@/components/TopButton";
 
 // 제목 글꼴. globals.css의 --font-display가 이 이름(--font-jua)을 쓴다
 const jua = Jua({ weight: "400", variable: "--font-jua", preload: false });
@@ -24,16 +26,18 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="ko" className={`${jua.variable} ${noto.variable}`}>
-      <body>
+      <body className="flex min-h-screen flex-col">
         {/* 장바구니는 모든 화면이 같이 쓰도록 맨 바깥에서 감싼다. */}
         <CartProvider>
           {/* 모든 화면 위에 보이는 메뉴 줄 */}
           <Header />
           {/* 각 페이지의 내용이 들어오는 자리 */}
-          <main className="mx-auto max-w-6xl px-4 py-6 md:px-6">
+          <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 md:px-6">
             {children}
           </main>
         </CartProvider>
+        <Footer />
+        <TopButton />
       </body>
     </html>
   );
