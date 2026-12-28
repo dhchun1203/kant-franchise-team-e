@@ -11,7 +11,7 @@ export default async function Header() {
   // 관리자 링크를 보여 줄지 정한다
   const admin = await isAdmin();
   return (
-    <header className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 px-4 pt-4 md:px-6">
+    <header className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-4 px-4 pt-4 md:px-6">
       {/* 로고를 누르면 메인 화면으로 간다 */}
       <Link href="/">
         <Logo />
